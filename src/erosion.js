@@ -91,7 +91,7 @@ export function runErosion(baseHeight, { nx = 1400, drops = 260000, seed = 7, p 
   }
   // blur ringan pada delta untuk menghapus bintik endapan
   for (let k = 0; k < H.length; k++) H[k] -= H0[k];
-  for (let pass = 0; pass < 2; pass++) {
+  for (let pass = 0; pass < 1; pass++) {
     const T = H.slice();
     for (let j = 1; j < nz - 1; j++) for (let i = 1; i < nx - 1; i++) {
       const k = j * nx + i;

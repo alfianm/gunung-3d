@@ -126,7 +126,7 @@ if (uClip > 0.5 && vWPos.y < 0.0) discard;
   float hold = 0.66 - 0.22 * concM - 0.16 * bigCav * smoothstep(1250.0, 1500.0, h) + 0.10 * convM + 0.03 * n2 - 0.12 * smoothstep(1400.0, 2300.0, h);
   float snow = aboveLine * smoothstep(hold - 0.05, hold + 0.05, Nm.y);
   // tepi salju tergigit detail halus: salju menipis di tonjolan kecil
-  snow *= smoothstep(-0.25, 0.1, Nh.y - Nm.y + 0.12 - 0.2 * convex);
+  snow *= smoothstep(-0.45, -0.1, Nh.y - Nm.y + 0.12 - 0.15 * convex);
 
   float alpine = smoothstep(650.0, 1000.0, h + 140.0 * n1);
   float rockSlope = 1.0 - smoothstep(0.62, 0.78, slopeY + 0.08 * n2);
@@ -178,7 +178,9 @@ if (uClip > 0.5 && vWPos.y < 0.0) discard;
     f *= 2.9; A /= 3.1;
   }
   grad *= bump;
-  vec3 Nbase = normalize(mix(Nh, Nm, 0.65 * snow));
+  // pertajam relief kecil terhadap makro di batu: punggungan dan alur lebih tegas
+  vec3 Nsharp = normalize(Nh + (Nh - Nm) * 0.9 * rock * (1.0 - snow));
+  vec3 Nbase = normalize(mix(Nsharp, Nm, 0.65 * snow));
   tN = normalize(Nbase - (grad - dot(grad, Nbase) * Nbase));
   tRough = mix(0.95, 0.55, snow);
   tSpec = mix(0.08, 0.35, snow) + 0.5 * wet;

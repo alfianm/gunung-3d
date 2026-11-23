@@ -6,8 +6,8 @@ export function atmosUniforms(sunDir) {
     uSunDir: { value: sunDir.clone() },
     uSunI: { value: 22.0 },
     uAltBase: { value: 1800.0 },
-    uHaze: { value: 2.0e-5 },
-    uHazeH: { value: 700.0 },
+    uHaze: { value: 3.4e-5 },
+    uHazeH: { value: 1100.0 },
     uHazeBase: { value: 1750.0 },
     uMS: { value: 0.12 },
     uMie: { value: 2.6e-5 },
@@ -109,7 +109,7 @@ export function makeSky(atmos, { sunDisc = 1, groundEnv = 0, radius = 60000 } = 
 }
 
 // versi JS dari sunTrans, untuk warna DirectionalLight
-export function sunTransJS(alt, sunDir, haze = 1.2e-5, hazeH = 700, hazeBase = 1750) {
+export function sunTransJS(alt, sunDir, haze = 3.4e-5, hazeH = 1100, hazeBase = 1750) {
   const z = Math.acos(Math.min(1, Math.max(-1, sunDir.y))) * 180 / Math.PI;
   const m = 1 / (Math.max(sunDir.y, 0) + 0.50572 * Math.pow(Math.max(96.07995 - z, 0.01), -1.6364));
   const BR = [5.802e-6, 13.558e-6, 33.1e-6], BO = [0.65e-6, 1.881e-6, 0.085e-6], BME = 2.6e-5 * 1.11;

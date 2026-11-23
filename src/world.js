@@ -225,13 +225,14 @@ export function scatterTrees(maps, cam, opts) {
       }
       const hm = maps.sample(x, z);
       const d = forestDensity(x, z, hm, maps.normalY(x, z));
-      if (hash01(gx, gz, 13) > d * 1.08) continue;
+      if (hash01(gx, gz, 13) > d * 1.08 * (0.75 + 0.5 * smooth(-0.3, 0.3, fbm(x / 90, z / 90, 2, 77)))) continue;
       const y = r < 2500 ? height(x, z) : hm;
       if (y < 0.6) continue;
       const tl = treeline(x, z);
       const nearTL = smooth(tl - 250, tl, y);
       const big = sp > 10 ? 1.25 : 1;
-      const s = (16 + 14 * hash01(gx, gz, 14)) * (1 - 0.45 * nearTL) * big;
+      const shore = smooth(9, 2, y);
+      const s = (10 + 24 * Math.pow(hash01(gx, gz, 14), 1.3)) * (1 - 0.45 * nearTL) * big * (1 + 0.2 * shore);
       out.push({ x, y: y - 0.4, z, s, r, rot: hash01(gx, gz, 15) * 6.283, variant: Math.floor(hash01(gx, gz, 16) * 4), tint: hash01(gx, gz, 17) });
     }
   }
