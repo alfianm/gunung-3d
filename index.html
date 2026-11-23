@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gunung 3D</title>
-<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}canvas{display:block}</style>
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}canvas{display:block;cursor:grab}#hint{position:fixed;left:16px;bottom:14px;font:13px/1.4 system-ui,sans-serif;color:rgba(255,255,255,.72);text-shadow:0 1px 2px rgba(0,0,0,.6);pointer-events:none}</style>
 <script type="importmap">
 { "imports": {
   "three": "./node_modules/three/build/three.module.js",
@@ -13,6 +13,7 @@
 </script>
 </head>
 <body>
+<div id="hint">membangun dunia...</div>
 <script type="module" src="./src/main.js"></script>
 </body>
 </html>

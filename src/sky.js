@@ -57,7 +57,7 @@ void main() {
       vec3 ts = sunTrans(uAltBase + 1500.0);
       float band = smoothstep(0.32, 0.02, rd.y);
       float facing = 0.5 + 0.5 * dot(normalize(vec2(rd.x, rd.z) + 1e-5), -normalize(uSunDir.xz));
-      col = mix(col, uSunI * ts * 0.06 * (0.4 + 0.6 * facing), band * 0.3);
+      col = mix(col, uSunI * ts * 0.06 * (0.4 + 0.6 * facing), band * 0.12);
     }
     float mu = dot(r, uSunDir);
     float disc = smoothstep(0.999985, 0.999992, mu);
@@ -73,7 +73,7 @@ void main() {
         float streak = fbm3(vec3(qc.x / 14000.0, qc.y / 2600.0, 0.3), 6);
         float puff = fbm3(vec3(pc / 1700.0, 2.0), 5);
         float big = fbm3(vec3(pc / 30000.0, 5.0), 3);
-        float cov = smoothstep(0.06, 0.5, streak + 0.35 * puff + 0.45 * big - 0.16) * uClouds;
+        float cov = smoothstep(0.18, 0.6, streak + 0.3 * puff + 0.45 * big - 0.22) * uClouds;
         cov *= smoothstep(0.0, 0.25, puff * 0.5 + 0.5 - 0.25 + 0.3 * streak);
         float alpha = (1.0 - exp(-cov * 1.6)) * smoothstep(140000.0, 40000.0, tC);
         vec3 tsC = sunTrans(uAltBase + 1800.0);

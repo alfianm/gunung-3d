@@ -241,7 +241,7 @@ float gHeight(vec2 p, int oE, int oR) {
   float tilt = 160.0 * gnoise(p / 1400.0, 41);
   float hw = h + tilt, kT = hw / 95.0, fT = kT - floor(kT);
   float terr = (floor(kT) + hsmooth(0.15, 0.85, fT)) * 95.0;
-  float tm = hsmooth(1100.0, 1800.0, u) * max(0.0, 0.05 + 0.25 * gnoise(p / 1500.0, 42));
+  float tm = hsmooth(1100.0, 1800.0, u) * max(0.0, 0.12 + 0.35 * gnoise(p / 1500.0, 42));
   h += (terr - hw) * tm;
   h = h > 200.0 ? h + 2.5 : 10.0 * log(1.0 + exp(h / 10.0)) + 2.5;
   float dl = gLakeDist(p);

@@ -13,6 +13,7 @@ uniform sampler2D tPrev;
 uniform vec4 uTile;
 uniform float uExposure;
 uniform float uWeight;
+uniform float uPrevW;
 vec3 aces(vec3 x) {
   const mat3 ACESIn = mat3(0.59719, 0.07600, 0.02840, 0.35458, 0.90834, 0.13383, 0.04823, 0.01566, 0.83777);
   const mat3 ACESOut = mat3(1.60475, -0.10208, -0.00327, -0.53108, 1.10813, -0.07276, -0.07367, -0.00605, 1.07602);
@@ -23,7 +24,7 @@ vec3 aces(vec3 x) {
 }
 void main() {
   vec3 c = texture2D(tHDR, vUv).rgb * uExposure;
-  gl_FragColor = vec4(texture2D(tPrev, uTile.xy + vUv * uTile.zw).rgb + aces(c) * uWeight, 1.0);
+  gl_FragColor = vec4(texture2D(tPrev, uTile.xy + vUv * uTile.zw).rgb * uPrevW + aces(c) * uWeight, 1.0);
 }`;
 
 const finalFrag = /* glsl */`
@@ -58,11 +59,11 @@ export class Accumulator {
     this.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     const geo = new THREE.PlaneGeometry(2, 2);
     this.tmMat = new THREE.ShaderMaterial({
-      uniforms: { tHDR: { value: this.hdr.texture }, tPrev: { value: null }, uTile: { value: new THREE.Vector4(0, 0, 1, 1) }, uExposure: { value: 1 }, uWeight: { value: 1 } },
+      uniforms: { tHDR: { value: this.hdr.texture }, tPrev: { value: null }, uTile: { value: new THREE.Vector4(0, 0, 1, 1) }, uExposure: { value: 1 }, uWeight: { value: 1 }, uPrevW: { value: 1 } },
       vertexShader: tileVert, fragmentShader: tonemapFrag, depthTest: false, depthWrite: false,
     });
     this.finalMat = new THREE.ShaderMaterial({
-      uniforms: { tAcc: { value: null }, uSat: { value: 1.0 }, uVignette: { value: 0.25 }, uLift: { value: 2.4 }, uWB: { value: new THREE.Vector3(1.05, 1.0, 0.9) } },
+      uniforms: { tAcc: { value: null }, uSat: { value: 1.0 }, uVignette: { value: 0.25 }, uLift: { value: 2.4 }, uWB: { value: new THREE.Vector3(1.02, 1.0, 0.97) } },
       vertexShader: quadVert, fragmentShader: finalFrag, depthTest: false, depthWrite: false,
     });
     this.tmScene = new THREE.Scene(); this.tmScene.add(new THREE.Mesh(geo, this.tmMat));

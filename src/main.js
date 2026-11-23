@@ -75,9 +75,9 @@ const fwd = new THREE.Vector3().subVectors(target, camera.position);
 const yaw = Math.atan2(fwd.x, -fwd.z);
 const hfov = 2 * Math.atan(Math.tan(shot.fov * d2r / 2) * W / H);
 const lookDown = fwd.y / fwd.length() < -0.8;
-const span = lookDown ? Math.PI * 2 : Math.min(Math.PI * 2, hfov * 1.15 + 0.12);
+const span = (lookDown || !offline) ? Math.PI * 2 : Math.min(Math.PI * 2, hfov * 1.15 + 0.12);
 const res = { high: [2000, [700, 1600, 300]], med: [1200, [450, 800, 180]], low: [600, [250, 300, 100]] }[q] || [600, [250, 300, 100]];
-const nAng = res[0];
+const nAng = offline ? res[0] : 1800;
 const rb = res[1];
 const bands = lookDown ? [[50, 26000, rb[0] + rb[1] + rb[2]]] : [[0.6, 2500, rb[0]], [2500, 9500, rb[1]], [9500, 26000, rb[2]]];
 const terrainGeo = buildTerrainGeometry({ x: camera.position.x, z: camera.position.z }, { yaw, span, nAng, bands });
@@ -120,7 +120,7 @@ const water = makeWater(atmos, mapTex, W, H, pixAngle);
 if (!P.has('nowater')) scene.add(water);
 
 // pohon
-const trees = scatterTrees(maps, { x: camera.position.x, z: camera.position.z }, { yaw, span: lookDown ? 7 : span });
+const trees = scatterTrees(maps, { x: camera.position.x, z: camera.position.z }, { yaw, span: (lookDown || !offline) ? 7 : span, rMax: offline ? 10000 : 7000 });
 lap('trees ' + trees.length);
 if (!P.has('notrees')) scene.add(makeTrees(trees, atmos, mapTex, pixAngle));
 
@@ -152,4 +152,42 @@ async function renderStill() {
   window.__done = true;
 }
 
-renderStill().catch((e) => { console.error(e); window.__error = String(e && e.stack || e); });
+// mode interaktif: seret untuk melihat sekeliling, gulir untuk zoom, gambar menghalus saat diam
+async function interactive() {
+  const look = new THREE.Vector3().subVectors(target, camera.position).normalize();
+  let yawI = Math.atan2(look.x, -look.z), pitch = Math.asin(look.y);
+  let dirty = true, n = 0, drag = null;
+  const maxN = +P.get('maxspp') || 48;
+  const apply = () => {
+    const d = new THREE.Vector3(Math.sin(yawI) * Math.cos(pitch), Math.sin(pitch), -Math.cos(yawI) * Math.cos(pitch));
+    camera.lookAt(camera.position.clone().add(d));
+    camera.updateProjectionMatrix();
+    dirty = true;
+  };
+  const el = renderer.domElement;
+  el.addEventListener('pointerdown', (e) => { drag = [e.clientX, e.clientY]; el.setPointerCapture(e.pointerId); });
+  el.addEventListener('pointerup', () => { drag = null; });
+  el.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    const k = camera.fov / H * d2r;
+    yawI -= (e.clientX - drag[0]) * k; pitch = Math.max(-1.2, Math.min(1.2, pitch + (e.clientY - drag[1]) * k));
+    drag = [e.clientX, e.clientY]; apply();
+  });
+  el.addEventListener('wheel', (e) => { camera.fov = Math.max(8, Math.min(70, camera.fov * Math.exp(e.deltaY * 0.001))); apply(); e.preventDefault(); }, { passive: false });
+  const hint = document.getElementById('hint');
+  renderer.shadowMap.needsUpdate = true;
+  for (;;) {
+    if (dirty) { n = 0; dirty = false; renderer.shadowMap.needsUpdate = true; }
+    if (n < maxN) {
+      const jx = n ? halton(n + 1, 2) - 0.5 : 0, jy = n ? halton(n + 1, 3) - 0.5 : 0;
+      acc.tmMat.uniforms.uPrevW.value = n / (n + 1);
+      await acc.addSample(scene, camera, jx, jy, 1 / (n + 1), nextFrame);
+      acc.finalMat.uniforms.tAcc.value = acc.accA.texture;
+      acc.present();
+      n++;
+      if (hint) hint.textContent = n < maxN ? `menghaluskan ${n}/${maxN}` : 'seret untuk melihat sekeliling, gulir untuk zoom';
+    } else await nextFrame();
+  }
+}
+
+(offline ? renderStill() : interactive()).catch((e) => { console.error(e); window.__error = String(e && e.stack || e); });

@@ -121,9 +121,9 @@ if (uClip > 0.5 && vWPos.y < 0.0) discard;
   float slopeY = Nh.y;
 
   // salju
-  float snowLine = 1120.0 + 200.0 * n1 + 140.0 * Nm.z - 160.0 * bigCav;
+  float snowLine = 980.0 + 180.0 * n1 + 120.0 * Nm.z - 160.0 * bigCav;
   float aboveLine = smoothstep(snowLine - 50.0, snowLine + 50.0, h + 60.0 * n1);
-  float hold = 0.74 - 0.20 * concM - 0.16 * bigCav * smoothstep(1250.0, 1500.0, h) + 0.08 * convM + 0.03 * n2 - 0.10 * smoothstep(1500.0, 2300.0, h);
+  float hold = 0.66 - 0.22 * concM - 0.16 * bigCav * smoothstep(1250.0, 1500.0, h) + 0.10 * convM + 0.03 * n2 - 0.12 * smoothstep(1400.0, 2300.0, h);
   float snow = aboveLine * smoothstep(hold - 0.05, hold + 0.05, Nm.y);
   // tepi salju tergigit detail halus: salju menipis di tonjolan kecil
   snow *= smoothstep(-0.25, 0.1, Nh.y - Nm.y + 0.12 - 0.2 * convex);
@@ -139,7 +139,7 @@ if (uClip > 0.5 && vWPos.y < 0.0) discard;
   veg = mix(veg, forestFloor, smoothstep(0.08, 0.6, M.b));
 
   float strata = sin(h * 0.045 + n1 * 14.0 + fbm3(wp * 0.0015, 3) * 8.0) * 0.5 + 0.5;
-  vec3 rockC = mix(vec3(0.20, 0.20, 0.205), vec3(0.31, 0.295, 0.275), smoothstep(-0.4, 0.5, fbm3(wp * 0.006, 3)));
+  vec3 rockC = mix(vec3(0.11, 0.105, 0.10), vec3(0.22, 0.20, 0.18), smoothstep(-0.4, 0.5, fbm3(wp * 0.006, 3)));
   rockC *= 0.88 + 0.16 * strata;
   rockC *= 0.85 + 0.25 * smoothstep(-0.5, 0.5, n2) + 0.08 * n3;
   rockC *= 1.0 - 0.35 * concave + 0.15 * convex;
@@ -163,7 +163,7 @@ if (uClip > 0.5 && vWPos.y < 0.0) discard;
   float wet = 1.0 - smoothstep(0.1, 0.9, h + 0.3 * n3);
   col *= 1.0 - 0.45 * wet;
   if (h < 0.05) col = mix(vec3(0.29, 0.27, 0.21), vec3(0.17, 0.17, 0.15), n2 * 0.5 + 0.5);
-  vec3 snowC = vec3(0.82, 0.84, 0.88) * (0.94 + 0.06 * n3);
+  vec3 snowC = vec3(0.90, 0.92, 0.95) * (0.95 + 0.05 * n3);
   col = mix(col, snowC, snow);
 
   // detail mikro di bawah oktaf terkecil heightfield (sekitar 4 m)
@@ -178,7 +178,8 @@ if (uClip > 0.5 && vWPos.y < 0.0) discard;
     f *= 2.9; A /= 3.1;
   }
   grad *= bump;
-  tN = normalize(Nh - (grad - dot(grad, Nh) * Nh));
+  vec3 Nbase = normalize(mix(Nh, Nm, 0.65 * snow));
+  tN = normalize(Nbase - (grad - dot(grad, Nbase) * Nbase));
   tRough = mix(0.95, 0.55, snow);
   tSpec = mix(0.08, 0.35, snow) + 0.5 * wet;
   tAO = M.g * (1.0 - 0.25 * concave * (1.0 - snow)) * (1.0 - 0.6 * smoothstep(0.1, 0.7, M.b) * (1.0 - beach));

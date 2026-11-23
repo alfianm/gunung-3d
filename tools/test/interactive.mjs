@@ -1,0 +1,17 @@
+import http from 'node:http'; import { readFile } from 'node:fs/promises'; import { join, extname, resolve } from 'node:path'; import { chromium } from 'playwright';
+const root = resolve(new URL('../..', import.meta.url).pathname);
+const types = { '.html': 'text/html', '.js': 'text/javascript' };
+const srv = http.createServer(async (q, r) => { try { const p = join(root, decodeURIComponent(new URL(q.url, 'http://x').pathname)); const b = await readFile(p); r.writeHead(200, { 'content-type': types[extname(p)] || 'application/octet-stream' }); r.end(b); } catch { r.writeHead(404); r.end(); } });
+await new Promise((ok) => srv.listen(0, '127.0.0.1', ok));
+const b = await chromium.launch({ headless: true, executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--disable-gpu-watchdog'] });
+const pg = await b.newPage({ viewport: { width: 1280, height: 720 } });
+pg.on('pageerror', (e) => console.log('ERR', e.message)); pg.on('console', (m) => { if (m.type() === 'error' || m.text().startsWith('[gunung]')) console.log(m.text().slice(0, 200)); });
+const t = Date.now();
+await pg.goto(`http://127.0.0.1:${srv.address().port}/index.html?shot=S01`, { waitUntil: 'commit', timeout: 0 });
+await pg.waitForFunction(() => /menghaluskan (\d+)/.test(document.getElementById('hint').textContent) && +document.getElementById('hint').textContent.match(/(\d+)\//)[1] >= 8, null, { timeout: 180000, polling: 250 });
+console.log('8 sampel setelah', ((Date.now() - t) / 1000).toFixed(1), 's');
+const t2 = Date.now();
+await pg.waitForFunction(() => +((document.getElementById('hint').textContent.match(/(\d+)\//) || [0, 99])[1]) >= 16 || document.getElementById('hint').textContent.startsWith('seret'), null, { timeout: 180000, polling: 250 });
+console.log('8 sampel berikutnya', ((Date.now() - t2) / 1000).toFixed(1), 's');
+await pg.screenshot({ path: process.argv[2] || 'interactive.png' });
+await b.close(); srv.close();

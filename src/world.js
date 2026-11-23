@@ -81,7 +81,7 @@ export function heightBase(x, z) {
   const tilt = 160 * noise(x / 1400, z / 1400, 41);
   const hw = h + tilt, kT = hw / 95, fT = kT - Math.floor(kT);
   const terr = (Math.floor(kT) + smooth(0.15, 0.85, fT)) * 95;
-  const tm = smooth(1100, 1800, u) * Math.max(0, 0.05 + 0.25 * noise(x / 1500, z / 1500, 42));
+  const tm = smooth(1100, 1800, u) * Math.max(0, 0.12 + 0.35 * noise(x / 1500, z / 1500, 42));
   h += (terr - hw) * tm;
   // daratan tidak boleh tenggelam di bawah muka danau
   h = h > 200 ? h + 2.5 : 10 * Math.log1p(Math.exp(h / 10)) + 2.5;

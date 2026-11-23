@@ -104,7 +104,7 @@ const WaterShader = {
       for (int i = 0; i < 16; i++) {
         if (i >= uRockN) break;
         vec4 R = uRocks[i];
-        float d = length(bp - R.xy) / (R.z * 0.8);
+        float d = length(bp - R.xy) / (R.z * 0.6);
         if (d < 1.0) {
           float yt = R.w + uRockY[i] * sqrt(1.0 - d * d);
           if (yt > bed) { rockHit = max(rockHit, smoothstep(bed, bed + 0.25, yt)); bed = yt; }
@@ -124,7 +124,7 @@ const WaterShader = {
       vec3 bedC = mix(near, bedFar, smoothstep(0.008, 0.025, pix));
       bedC *= 0.8 + 0.2 * smoothstep(-0.2, 0.4, cell);
       bedC = mix(bedC, vec3(0.10, 0.12, 0.06), smoothstep(0.25, 0.65, fbm3(bq * 0.35 + 9.0, 3)) * 0.5);
-      bedC = mix(bedC, vec3(0.16, 0.17, 0.12), rockHit);
+      bedC = mix(bedC, bedC * 0.7, rockHit);
       vec3 ts = sunTrans(uAltBase);
       float sunVis = M.r;
       vec3 Esun = uSunI * ts * max(uSunDir.y, 0.0) * sunVis;
@@ -133,7 +133,7 @@ const WaterShader = {
       vec3 Tdown = exp(-sigma * depth);
       vec3 Tup = exp(-sigma * path);
       vec3 bedL = bedC / 3.14159 * (Esun + Esky) * Tdown * Tup;
-      vec3 scat = vec3(0.004, 0.012, 0.013) * (Esun * 0.6 + Esky) * (1.0 - Tup);
+      vec3 scat = vec3(0.002, 0.006, 0.0065) * (Esun * 0.6 + Esky) * (1.0 - Tup);
       vec3 body = bedL + scat;
       vec3 col = mix(body, refl, fres);
       col *= 1.0 - 0.0 * contact;

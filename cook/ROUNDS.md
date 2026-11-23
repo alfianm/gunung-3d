@@ -206,3 +206,59 @@ Top gaps from critics:
 Progress note sent: 15:40
 Stop check: bar no | floor no | stills approved no | final checked no -> next round
 Next focus: batasi oktaf normal puncak (bidang besar, bukan foil), hamparan salju lebih besar bertepi lembut, awan lebih redup dan hangat, langit lebih pucat, pantai pucat dihapus, angkat bayangan lebih kuat, batu dengan displacement kaya.
+
+## Round 06
+
+Time: 15:38 to 15:46 (jam dinding) | total elapsed 1.3h
+Usage: not readable
+Focus: S01 material puncak (foil/lilin).
+
+Changes:
+- Batas panjang gelombang normal tumbuh dengan jarak (9 piksel di atas 3 km), noise patahan dihapus (menimbulkan pola sisik).
+- Erosi hidrolik droplet (400 ribu droplet, grid 8 m, kuas radius 4) dipanggang ke data/erosion.bin oleh tools/bake-erosion.mjs; dibaca JS dan GLSL dengan bilinear identik (selisih 3,5 mm di 108 titik).
+- Aerosol 2,6e-5, awan lebih redup dan hangat, pantai pucat dihapus, angkat bayangan 2,4, distorsi pantulan setengahnya, batu dengan displacement ridged.
+- Mode interaktif progresif di index.html (tanpa ?offline).
+
+Stills: `cook/stills/r06/`
+
+Scores, eyeballed: critic median, no calibration (3 critics)
+
+| Shot | Comp | Light | Color | Materials | Detail | Motion | vs last round |
+|---|---|---|---|---|---|---|---|
+| S01 | 66 | 52 | 55 | 38 | 40 | n/a | -4 -6 -1 -2 -4 |
+
+Raw critic scores: A 66/48/54/38/40, B 80/62/66/42/45, C 58/52/55/33/38
+Own score (logged, never decides): 72/60/60/58/60 (lebih tinggi dari kritikus; bukan penentu)
+
+Measured (command and result):
+- tools/stats.py r06/S01.png: saturasi per baris 0.42 0.34 0.45 0.36, kecerahan 0.59 0.42 0.23 0.34
+- erosi: delta -174,5 sampai +65,3 m, 10,3 s di Node
+
+Top gaps from critics:
+1. Puncak: sirip vertikal paralel berukuran sama, salju seperti taburan garam; butuh bidang tebing besar, salju yang mengumpul.
+2. Langit biru siang tidak cocok dengan alpenglow; awan coretan tanpa tepi terang.
+3. Pantulan: pita toska di bawah garis pantai tanpa pantulan hutan; pantai lurus; batu masih blob.
+
+Decisions:
+- 15:47 Putaran 6 tidak menaikkan skor. Bukan dikembalikan ke putaran 5, karena struktur erosi adalah dasar yang benar; arah berikutnya: salju lebih banyak dan erosi multi-skala.
+
+Progress note sent: 15:48
+Stop check: bar no | floor no | stills approved no | final checked no -> next round
+Next focus: puncak bersalju (garis salju turun, normal salju dihaluskan), erosi dua skala, matahari az 215, awan dikurangi, hamburan air lebih rendah.
+
+## Round 07
+
+Time: 15:47 to 15:52 (jam dinding) | total elapsed 1.4h
+Focus: S01 puncak bersalju + langit.
+Changes: erosi dua skala (kasar 20 m + halus 8 m), garis salju 980 m, salju di lereng lebih curam di ketinggian, normal salju condong ke normal makro, matahari az 222 el 5, awan dikurangi jadi satu coretan, hamburan air setengahnya. Mode interaktif diuji: 8 sampel pertama 12,1 s (termasuk build), 8 berikutnya 7,8 s di 1280x720 (measured, tools/test/interactive.mjs).
+Stills: `cook/stills/r07/`
+
+| Shot | Comp | Light | Color | Materials | Detail | Motion | vs last round |
+|---|---|---|---|---|---|---|---|
+| S01 | 70 | 56 | 58 | 40 | 45 | n/a | +4 +4 +3 +2 +5 |
+
+Raw: A 70/56/58/42/48, B 80/58/62/40/42, C 58/52/55/40/45. Own: 74/62/62/58/60.
+Measured: stats.py saturasi 0.45 0.36 0.50 0.33, kecerahan 0.62 0.49 0.22 0.38.
+Top gaps: (1) salju dan batu sama krem, bayangan salju tidak biru, salju terbaca pasir; (2) alur vertikal seragam tanpa pita tebing; (3) langit biru rata, garis pantai lurus, hutan datar, batu blob dengan halo di air.
+Stop check: bar no | floor no | approved no -> next round
+Next focus: pisahkan salju (putih terang, bayangan biru) dari batu (gelap), WB netral, bounce hangat dikurangi, pita tebing, halo batu dihapus.
