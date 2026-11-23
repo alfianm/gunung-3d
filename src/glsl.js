@@ -51,8 +51,9 @@ uniform float uClip;
 const float RP = 6371e3;
 const float RA = 6471e3;
 const vec3 BR = vec3(5.802e-6, 13.558e-6, 33.1e-6);
-const float BM = 3.996e-6;
-const float BME = 4.440e-6;
+uniform float uMie;
+#define BM uMie
+#define BME (uMie * 1.11)
 const vec3 BO = vec3(0.650e-6, 1.881e-6, 0.085e-6);
 const float HR = 8000.0;
 const float HM = 1200.0;
@@ -211,7 +212,7 @@ float gUplift(vec2 p) {
 }
 float gLakeDist(vec2 p) {
   vec2 l = vec2(p.x / 760.0, (p.y + 520.0) / 560.0);
-  return length(l) + 0.1 * gfbm(p / 320.0, 3, 900);
+  return length(l) + 0.1 * gfbm(p / 320.0, 3, 900) + 0.07 * gfbm(p / 110.0, 3, 901);
 }
 // p = (x, z). oE / oR = jumlah oktaf erosion / ridged (LOD)
 float gHeight(vec2 p, int oE, int oR) {

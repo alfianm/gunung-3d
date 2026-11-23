@@ -101,3 +101,38 @@ Top gaps from critics:
 Progress note sent: 15:22
 Stop check: bar no | floor no | stills approved no | final checked no -> next round
 Next focus: cahaya dan warna (awan tinggi yang terkena cahaya, white balance hangat, matahari lebih rendah), framing lebih lebar, pantai kerikil, batu bersudut, hutan.
+
+## Round 03
+
+Time: 15:20 to 15:24 (jam dinding) | total elapsed 0.95h
+Usage: not readable
+Focus: S01 cahaya dan warna (golden hour), karena dua kritikus menempatkannya sebagai celah pertama di putaran 2.
+
+Changes:
+- Hamburan ganda di atmosfer dikoreksi (sekitar 12 kali terlalu kuat, menenggelamkan permukaan gelap). Awan cirrus dan altocumulus di 5,6 km. White balance hangat (1.06, 1, 0.88). Matahari el 5,5.
+- Teras batuan halus di zona tinggi (JS dan GLSL, selisih 3 mm). Pantai kerikil, AO kanopi hutan, variasi warna pohon (larch, pohon mati). Batu dengan creased normals. FOV 44.
+
+Stills: `cook/stills/r03/`
+
+Scores, eyeballed: critic median, no calibration (2 critics: opus, sonnet)
+
+| Shot | Comp | Light | Color | Materials | Detail | Motion | vs last round |
+|---|---|---|---|---|---|---|---|
+| S01 | 70 | 55 | 57 | 42 | 47 | n/a | +4 +7 +12 +3 +6 |
+
+Raw critic scores: A 68/60/58/45/48, B 72/50/55/38/45
+Own score (logged, never decides): 68/60/60/50/55
+
+Measured (command and result):
+- tools/stats.py r03/S01.png: saturasi per baris 0.41 0.22 0.28 0.30, kecerahan 0.47 0.30 0.13 0.24 (pita hutan 0.13, hitam terlalu pekat)
+- render: 31.3 s untuk 16 sub-frame 1920x1080
+
+Top gaps from critics:
+1. Batu latar depan: blob halus, tidak ada bagian terendam yang memudar, tidak ada garis basah atau kontak dengan air, dasar danau tidak terlihat.
+2. Garis pantai lurus rata dengan strip abu-abu seragam.
+3. Langit kobalt jenuh tanpa gradasi hangat di cakrawala, awan putih abu-abu tanpa sisi terang jingga.
+4. Batu puncak seperti lilin meleleh dan cokelat seperti batu pasir. Pita hutan terlalu hitam, kabut jarak kurang.
+
+Progress note sent: 15:26
+Stop check: bar no | floor no | stills approved no | final checked no -> next round
+Next focus: material (batu bersudut + bagian terendam di shader air + kerikil voronoi + cincin kontak), garis pantai tidak beraturan, langit lebih pucat dan hangat di cakrawala, awan terang jingga, angkat hitam, batu puncak lebih abu dan bertekstur patahan.

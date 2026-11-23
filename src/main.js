@@ -104,11 +104,15 @@ const trees = scatterTrees(maps, { x: camera.position.x, z: camera.position.z },
 lap('trees ' + trees.length);
 if (!P.has('notrees')) scene.add(makeTrees(trees, atmos, mapTex, pixAngle));
 
-if (shot.rocks) scene.add(makeRocks({ x: camera.position.x, z: camera.position.z }, atmos, mapTex));
+if (shot.rocks) {
+  const rk = makeRocks({ x: camera.position.x, z: camera.position.z }, atmos, mapTex, pixAngle);
+  scene.add(rk.group);
+  water.setRocks(rk.list);
+}
 
 const tiles = +P.get('tiles') || (q === 'high' ? 4 : q === 'med' ? 2 : 1);
 const acc = new Accumulator(renderer, W, H, tiles, water);
-acc.tmMat.uniforms.uExposure.value = +P.get('exposure') || 0.62;
+acc.tmMat.uniforms.uExposure.value = +P.get('exposure') || 0.72;
 acc.finalMat.uniforms.uSat.value = +P.get('sat') || 1.0;
 
 const nextFrame = () => new Promise((r) => requestAnimationFrame(r));

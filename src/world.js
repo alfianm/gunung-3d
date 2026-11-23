@@ -59,7 +59,7 @@ export function uplift(x, z) {
 
 export function lakeDist(x, z) {
   const lx = x / 760, lz = (z + 520) / 560;
-  return Math.sqrt(lx * lx + lz * lz) + 0.1 * fbm(x / 320, z / 320, 3, 900);
+  return Math.sqrt(lx * lx + lz * lz) + 0.1 * fbm(x / 320, z / 320, 3, 900) + 0.07 * fbm(x / 110, z / 110, 3, 901);
 }
 
 export function height(x, z) {
@@ -158,7 +158,7 @@ export function treeline(x, z) { return 640 + 200 * fbm(x / 1500, z / 1500, 3, 5
 export function forestDensity(x, z, h, ny) {
   if (h < 1.2) return 0;
   const tl = treeline(x, z);
-  let d = smooth(tl + 50, tl - 140, h) * smooth(0.64, 0.84, ny) * smooth(2.6, 6.5, h + 2.5 * noise(x / 40, z / 40, 43));
+  let d = smooth(tl + 50, tl - 140, h) * smooth(0.64, 0.84, ny) * smooth(1.0, 4.0, h - 3.0 * Math.max(0, fbm(x / 170, z / 170, 3, 902) + 0.15) + 1.5 * noise(x / 40, z / 40, 43));
   const cl = fbm(x / 650, z / 650, 4, 600);
   d *= smooth(-0.28, 0.02, cl);
   return d;

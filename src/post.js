@@ -62,7 +62,7 @@ export class Accumulator {
       vertexShader: tileVert, fragmentShader: tonemapFrag, depthTest: false, depthWrite: false,
     });
     this.finalMat = new THREE.ShaderMaterial({
-      uniforms: { tAcc: { value: null }, uSat: { value: 1.0 }, uVignette: { value: 0.25 }, uLift: { value: 1.2 }, uWB: { value: new THREE.Vector3(1.06, 1.0, 0.88) } },
+      uniforms: { tAcc: { value: null }, uSat: { value: 1.0 }, uVignette: { value: 0.25 }, uLift: { value: 1.7 }, uWB: { value: new THREE.Vector3(1.06, 1.0, 0.88) } },
       vertexShader: quadVert, fragmentShader: finalFrag, depthTest: false, depthWrite: false,
     });
     this.tmScene = new THREE.Scene(); this.tmScene.add(new THREE.Mesh(geo, this.tmMat));
