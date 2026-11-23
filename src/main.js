@@ -139,7 +139,10 @@ const trees = scatterTrees(maps, { x: camera.position.x, z: camera.position.z },
 lap('trees ' + trees.length);
 if (!P.has('notrees')) scene.add(makeTrees(trees, atmos, mapTex, pixAngle));
 
-if (shot.grass) scene.add(makeGrass({ x: camera.position.x, z: camera.position.z }, yaw, Math.min(span, hfov * 1.3), atmos, mapTex));
+if (shot.grass) {
+  const end = scn && scn.to && scn.to.pos ? { x: scn.to.pos[0], z: scn.to.pos[2] } : null;
+  scene.add(makeGrass({ x: camera.position.x, z: camera.position.z }, yaw, Math.min(span, hfov * 1.3), atmos, mapTex, end ? { end, count: 150000 } : {}));
+}
 
 if (shot.rocks && !P.has('norocks')) {
   const rk = makeRocks({ x: camera.position.x, z: camera.position.z }, atmos, mapTex, pixAngle);

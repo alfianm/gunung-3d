@@ -36,7 +36,8 @@ function tuftGeo(blades = 9) {
   return g;
 }
 
-export function makeGrass(cam, yaw, span, atmos, mapTex, { radius = 70, count = 90000 } = {}) {
+// end: posisi akhir kamera untuk adegan yang bergerak; rumput disebar di sepanjang lintasan
+export function makeGrass(cam, yaw, span, atmos, mapTex, { radius = 70, count = 90000, end = null } = {}) {
   const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, side: THREE.DoubleSide });
   mat.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, atmos, {
@@ -66,7 +67,9 @@ export function makeGrass(cam, yaw, span, atmos, mapTex, { radius = 70, count = 
     // jarak berdistribusi kuadrat: rapat di dekat kamera
     const u = hash01(i, 7, 41), a = yaw + (hash01(i, 8, 41) - 0.5) * span;
     const r = 0.8 + radius * u * u;
-    const x = cam.x + Math.sin(a) * r, z = cam.z - Math.cos(a) * r;
+    const tp = end ? hash01(i, 15, 41) : 0;
+    const bx = cam.x + (end ? (end.x - cam.x) * tp : 0), bz = cam.z + (end ? (end.z - cam.z) * tp : 0);
+    const x = bx + Math.sin(a) * r, z = bz - Math.cos(a) * r;
     const patch = fbm(x / 9, z / 9, 3, 88);
     if (hash01(i, 9, 41) > 0.55 + patch) continue;
     const y = height(x, z);
