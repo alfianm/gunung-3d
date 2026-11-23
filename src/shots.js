@@ -2,8 +2,8 @@
 // fov = fov vertikal. sun = azimut/elevasi matahari dalam derajat.
 export const SHOTS = {
   S01: { pos: [0, 1.6, 0], target: [-230, 520, -6000], fov: 44, sun: { az: 245, el: 3.5 }, rocks: true },
-  S02: { pos: [-2600, 900, -2600], target: [1500, 600, -9000], fov: 27, sun: { az: 250, el: 6 } },
-  S03: { pos: [200, 60, -1500], target: [900, 500, -6000], fov: 53, sun: { az: 222, el: 12 } },
-  S04: { pos: [-300, 300, -600], target: [1300, 1900, -6400], fov: 10, sun: { az: 222, el: 12 } },
+  S02: { pos: [-2350, 0, -1450], agl: 3, target: [1100, 1500, -6800], fov: 30, sun: { az: 245, el: 3.5 } },
+  S03: { pos: [-600, 0, -4600], agl: 1.2, target: [760, 1500, -6515], fov: 55, sun: { az: 245, el: 3.5 }, grass: true },
+  S04: { pos: [-150, 0, -300], agl: 1.6, target: [880, 2500, -6480], fov: 14, sun: { az: 245, el: 3.5 } },
   MAP: { pos: [0, 26000, -7000], target: [0, 0, -7001], fov: 50, sun: { az: 238, el: 25 } },
 };

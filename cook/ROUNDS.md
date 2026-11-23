@@ -280,3 +280,21 @@ Top gaps: (1) puncak seperti tanah liat dengan alur seragam, tanpa strata; (2) l
 Decisions:
 - 16:03 Kontradiksi WB diselesaikan secara fisik: hamburan ganda kini diwarnai transmitansi matahari (cakrawala hangat ke segala arah), WB tetap netral, matahari el 3.5.
 Stop check: bar no | floor no (1.6h/8h) | approved no -> next round
+
+## Round 10
+
+Time: 16:02 to 16:12 (jam dinding) | total elapsed 1.7h
+Changes: hamburan ganda diwarnai transmitansi matahari (cakrawala hangat), matahari el 3.5, strata halus, erosi dengan masker noise (tidak seragam), dasar danau tanpa ubin voronoi. Render tinggi: 6x6 ubin dan mesh 1700 kolom (konteks GPU hilang dan gambar hitam saat memori bebas Mac sekitar 300 MB); render.mjs kini memperingatkan gambar hitam.
+Stills: `cook/stills/r10/`
+
+| Shot | Comp | Light | Color | Materials | Detail | Motion | vs last round |
+|---|---|---|---|---|---|---|---|
+| S01 | 70 | 52 | 56 | 40 | 42 | n/a | 0 -2 -1 +2 +2 |
+
+Raw: A 70/52/56/40/45, B 80/62/68/45/40, C 62/48/55/38/42. Own: 74/62/62/58/60.
+Measured: stats.py saturasi 0.44 0.32 0.46 0.41, kecerahan 0.57 0.38 0.19 0.32; render 4 s untuk 16 sub-frame setelah build 82 s (build peta melambat karena tekanan memori).
+Top gaps: puncak seperti lilin/tanah liat dengan sirip seragam dan salju bergumpal; langit tanpa pita hangat; hutan datar tanpa siluet pohon di tepi; garis pantai lurus; batu blob; dasar danau "berfaset".
+Decisions:
+- 16:13 S01 datar 4 putaran (r07 sampai r10 sekitar 70/55/57/40/42). Fokus bergeser ke elemen yang ada di semua shot (siluet hutan dan garis pantai), lalu S02 sampai S04 dan harness video, karena deliverable video butuh adegan baru tiap 6 sampai 7 detik. S01 akan dipoles lagi setelah semua shot ada.
+Stop check: bar no | floor no (1.7h/8h) | approved no -> next round
+Best so far: round 10 (`cook/stills/r10/`), commit 1825dca

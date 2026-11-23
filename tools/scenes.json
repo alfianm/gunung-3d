@@ -1,0 +1,11 @@
+[
+  { "name": "01_danau", "shot": "S01", "seconds": 7, "to": { "pos": [0, 2.4, -8], "target": [-230, 560, -6000] } },
+  { "name": "02_puncak", "shot": "S04", "seconds": 6.5, "from": { "target": [860, 2200, -6480] }, "to": { "target": [760, 2700, -6480] } },
+  { "name": "03_punggung", "shot": "S02", "seconds": 6.5, "to": { "target": [1700, 1500, -6800] } },
+  { "name": "04_padang", "shot": "S03", "seconds": 6.5, "to": { "pos": [-560, 0, -4640], "keepAgl": true } },
+  { "name": "05_tepi", "shot": "S01", "seconds": 6.5, "from": { "pos": [6, 1.2, -4], "target": [400, 520, -6000], "fov": 34 }, "to": { "pos": [-6, 1.2, -4] } },
+  { "name": "06_lembah", "shot": "S02", "seconds": 6.5, "from": { "fov": 22, "target": [600, 1300, -6600] }, "to": { "fov": 26, "target": [300, 1100, -6600] } },
+  { "name": "07_sisi", "shot": "S04", "seconds": 6.5, "from": { "target": [1900, 2000, -6300], "fov": 12 }, "to": { "target": [2400, 1900, -6200] } },
+  { "name": "08_rumput", "shot": "S03", "seconds": 6.5, "from": { "fov": 70, "target": [760, 900, -6515] }, "to": { "target": [760, 1300, -6515] } },
+  { "name": "09_akhir", "shot": "S01", "seconds": 7, "from": { "pos": [0, 2.4, -6] }, "to": { "pos": [0, 1.6, 4], "fov": 46 } }
+]

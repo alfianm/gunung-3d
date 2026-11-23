@@ -216,7 +216,7 @@ export function scatterTrees(maps, cam, opts) {
     for (let gz = gz0; gz <= gz1; gz++) for (let gx = gx0; gx <= gx1; gx++) {
       const x = (gx + hash01(gx, gz, 11)) * sp, z = (gz + hash01(gx, gz, 12)) * sp;
       const dx = x - cam.x, dz = z - cam.z, r = Math.hypot(dx, dz);
-      if (r < r0 || r >= r1) continue;
+      if (r < r0 || r >= r1 || r < 12) continue;
       if (x < x0 || x > x0 + size || z < z0 || z > z0 + size) continue;
       if (span < 6.2) {
         let a = Math.atan2(dx, -dz) - yaw;

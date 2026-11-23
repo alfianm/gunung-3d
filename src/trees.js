@@ -84,7 +84,8 @@ export function makeTrees(list, atmos, mapTex, pixAngle) {
           vec4 M = texture2D(uMap, (vWPos.xz - uDomain.xy) / uDomain.zw);
           tSun = M.r;
           float n = vnoise3(vWPos * 1.7);
-          diffuseColor.rgb *= 0.85 + 0.3 * n;
+          float perTree = vnoise3(vWPos * vec3(0.11, 0.0, 0.11) + 3.0);
+          diffuseColor.rgb *= (0.85 + 0.3 * n) * (0.7 + 0.6 * smoothstep(-0.6, 0.6, perTree));
         }`)
       .replace('#include <aomap_fragment>', 'reflectedLight.indirectSpecular *= 0.1;');
     patchSunAndFog(shader, 'tSun');

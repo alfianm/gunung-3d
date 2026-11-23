@@ -1,17 +1,20 @@
 import * as THREE from 'three';
 import { SHOTS } from './shots.js';
-import { buildMaps, buildDetailSun, scatterTrees, ALT_BASE } from './world.js';
+import { buildMaps, buildDetailSun, scatterTrees, ALT_BASE, height } from './world.js';
 import { buildTerrainGeometry, makeTerrainMaterial } from './terrain.js';
 import { atmosUniforms, makeSky, sunTransJS } from './sky.js';
 import { makeWater } from './water.js';
 import { makeTrees } from './trees.js';
 import { makeRocks } from './rocks.js';
+import { makeGrass } from './grass.js';
 import { Accumulator, halton } from './post.js';
 import { setErosion, unpackErosion } from './erosion.js';
 
 const P = new URLSearchParams(location.search);
 const shotName = P.get('shot') || 'S01';
-const shot = { ...SHOTS[shotName] };
+const scn = window.__scene || null;
+const shot = { ...SHOTS[scn ? scn.shot : shotName] };
+if (scn && scn.from) Object.assign(shot, scn.from);
 if (P.get('pos')) shot.pos = P.get('pos').split(',').map(Number);
 if (P.get('target')) shot.target = P.get('target').split(',').map(Number);
 const W = +P.get('w') || innerWidth, H = +P.get('h') || innerHeight;
@@ -50,6 +53,11 @@ const atmos = atmosUniforms(sunDir);
 // delta erosi hidrolik (dipanggang oleh tools/bake-erosion.mjs)
 const ero = unpackErosion(await (await fetch('./data/erosion.bin')).arrayBuffer());
 setErosion(ero);
+if (shot.agl !== undefined) {
+  camera.position.y = Math.max(height(camera.position.x, camera.position.z), 0) + shot.agl;
+  camera.lookAt(target);
+  camera.updateMatrixWorld();
+}
 const eroTex = new THREE.DataTexture(ero.delta, ero.nx, ero.nz, THREE.RedFormat, THREE.FloatType);
 eroTex.magFilter = THREE.NearestFilter; eroTex.minFilter = THREE.NearestFilter; eroTex.needsUpdate = true;
 atmos.uEro = { value: eroTex };
@@ -75,7 +83,14 @@ const fwd = new THREE.Vector3().subVectors(target, camera.position);
 const yaw = Math.atan2(fwd.x, -fwd.z);
 const hfov = 2 * Math.atan(Math.tan(shot.fov * d2r / 2) * W / H);
 const lookDown = fwd.y / fwd.length() < -0.8;
-const span = (lookDown || !offline) ? Math.PI * 2 : Math.min(Math.PI * 2, hfov * 1.15 + 0.12);
+let span = (lookDown || !offline) ? Math.PI * 2 : Math.min(Math.PI * 2, hfov * 1.15 + 0.12);
+if (scn && scn.to) {
+  const t2 = new THREE.Vector3().fromArray(scn.to.target || shot.target), p2 = new THREE.Vector3().fromArray(scn.to.pos || shot.pos);
+  const f2 = t2.sub(p2);
+  let dy = Math.atan2(f2.x, -f2.z) - Math.atan2(fwd.x, -fwd.z);
+  dy = Math.atan2(Math.sin(dy), Math.cos(dy));
+  span = Math.min(Math.PI * 2, span + Math.abs(dy) + 0.15);
+}
 const res = { high: [1700, [600, 1350, 260]], med: [1200, [450, 800, 180]], low: [600, [250, 300, 100]] }[q] || [600, [250, 300, 100]];
 const nAng = offline ? res[0] : 1800;
 const rb = res[1];
@@ -124,6 +139,8 @@ const trees = scatterTrees(maps, { x: camera.position.x, z: camera.position.z },
 lap('trees ' + trees.length);
 if (!P.has('notrees')) scene.add(makeTrees(trees, atmos, mapTex, pixAngle));
 
+if (shot.grass) scene.add(makeGrass({ x: camera.position.x, z: camera.position.z }, yaw, Math.min(span, hfov * 1.3), atmos, mapTex));
+
 if (shot.rocks) {
   const rk = makeRocks({ x: camera.position.x, z: camera.position.z }, atmos, mapTex, pixAngle);
   scene.add(rk.group);
@@ -149,6 +166,38 @@ async function renderStill() {
   acc.present();
   lap('done');
   window.__stats = { trees: trees.length, tris: terrainGeo.index.count / 3, seconds: (performance.now() - t0) / 1000 };
+  window.__done = true;
+}
+
+// mode video: kamera diinterpolasi dari 'from' ke 'to' dengan ease, setiap frame dikirim ke Node
+async function renderVideo() {
+  const N = scn.frames, fps = scn.fps || 30;
+  const p0 = camera.position.clone(), t0v = target.clone(), fov0 = shot.fov;
+  const p1 = scn.to && scn.to.pos ? new THREE.Vector3().fromArray(scn.to.pos) : p0.clone();
+  if (scn.to && scn.to.pos && shot.agl !== undefined && scn.to.keepAgl) p1.y = Math.max(height(p1.x, p1.z), 0) + shot.agl;
+  const t1v = scn.to && scn.to.target ? new THREE.Vector3().fromArray(scn.to.target) : t0v.clone();
+  const fov1 = scn.to && scn.to.fov ? scn.to.fov : fov0;
+  const ease = (t) => t * t * (3 - 2 * t) * 0.5 + t * 0.5;
+  renderer.shadowMap.needsUpdate = true;
+  const step = scn.every || 1;
+  for (let k = scn.start || 0; k < N; k += step) {
+    const t = ease(N > 1 ? k / (N - 1) : 0);
+    camera.position.lerpVectors(p0, p1, t);
+    camera.fov = fov0 + (fov1 - fov0) * t;
+    camera.updateProjectionMatrix();
+    camera.lookAt(new THREE.Vector3().lerpVectors(t0v, t1v, t));
+    camera.updateMatrixWorld();
+    water.material.uniforms.uTime.value = (scn.t0 || 0) + k / fps;
+    acc.clear();
+    for (let s2 = 0; s2 < spp; s2++) {
+      const jx = spp > 1 ? halton(s2 + 1, 2) - 0.5 : 0, jy = spp > 1 ? halton(s2 + 1, 3) - 0.5 : 0;
+      await acc.addSample(scene, camera, jx, jy, 1 / spp, nextFrame);
+    }
+    acc.finalMat.uniforms.tAcc.value = acc.accA.texture;
+    acc.present();
+    const ok = await window.__saveFrame(k, renderer.domElement.toDataURL('image/jpeg', 0.95));
+    if (ok === false) break;
+  }
   window.__done = true;
 }
 
@@ -190,4 +239,4 @@ async function interactive() {
   }
 }
 
-(offline ? renderStill() : interactive()).catch((e) => { console.error(e); window.__error = String(e && e.stack || e); });
+(scn ? renderVideo() : offline ? renderStill() : interactive()).catch((e) => { console.error(e); window.__error = String(e && e.stack || e); });
