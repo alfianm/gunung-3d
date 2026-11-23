@@ -48,12 +48,12 @@ void main() {
 }`;
 
 export class Accumulator {
-  constructor(renderer, w, h, tiles = 1, reflector = null) {
+  constructor(renderer, w, h, tiles = 1, reflector = null, reflScale = 1) {
     this.r = renderer; this.w = w; this.h = h; this.tiles = tiles; this.reflector = reflector;
     this.tw = Math.ceil(w / tiles); this.th = Math.ceil(h / tiles);
     const opt = { type: THREE.HalfFloatType, depthBuffer: true, colorSpace: THREE.LinearSRGBColorSpace };
     this.hdr = new THREE.WebGLRenderTarget(this.tw, this.th, { ...opt, samples: 0 });
-    if (reflector) reflector.getRenderTarget().setSize(this.tw, this.th);
+    if (reflector) reflector.getRenderTarget().setSize(Math.ceil(this.tw * reflScale), Math.ceil(this.th * reflScale));
     this.accA = new THREE.WebGLRenderTarget(w, h, { type: THREE.FloatType, depthBuffer: false });
     this.accB = new THREE.WebGLRenderTarget(w, h, { type: THREE.FloatType, depthBuffer: false });
     this.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);

@@ -1,5 +1,5 @@
 // Render adegan video dari tools/scenes.json ke cook/video/<nama>/fNNNN.jpg, lalu gabungkan.
-// node tools/video.mjs [--scenes a,b] [--spp 16] [--q high] [--every 1] [--w 1920 --h 1080] [--out cook/video]
+// node tools/video.mjs [--scenes a,b] [--spp 16] [--q high] [--every 1] [--w 1920 --h 1080] [--out cook/video] [--extra "tiles=2"]
 import http from 'node:http';
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { readFileSync, existsSync } from 'node:fs';
@@ -23,7 +23,7 @@ async function runScene(sc, dir, frames) {
   while (existsSync(join(dir, `f${String(start).padStart(4, '0')}.jpg`))) start += every;
   if (start >= frames) return 'lengkap';
   const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
-  page.on('console', (m) => { const t = m.text(); if (m.type() === 'error') console.log(sc.name, t.slice(0, 200)); });
+  page.on('console', (m) => { const t = m.text(); if (m.type() === 'error' || t.startsWith('[gunung]')) console.log(sc.name, t.slice(0, 200)); });
   page.on('pageerror', (e) => console.log(sc.name, 'PAGEERROR', e.message));
   let failed = false, last = Date.now();
   await page.exposeFunction('__saveFrame', async (k, data) => {
@@ -36,7 +36,7 @@ async function runScene(sc, dir, frames) {
     return true;
   });
   await page.addInitScript((s) => { window.__scene = s; }, { ...sc, frames, every, start });
-  await page.goto(`http://127.0.0.1:${server.address().port}/index.html?w=${w}&h=${h}&spp=${spp}&q=${q}&offline=1`, { waitUntil: 'commit', timeout: 0 });
+  await page.goto(`http://127.0.0.1:${server.address().port}/index.html?w=${w}&h=${h}&spp=${spp}&q=${q}&offline=1${args.extra ? '&' + args.extra : ''}`, { waitUntil: 'commit', timeout: 0 });
   await page.waitForFunction(() => window.__done || window.__error, null, { timeout: 0, polling: 1000 });
   await page.close();
   return failed ? 'gagal' : 'ok';

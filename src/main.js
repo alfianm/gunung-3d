@@ -148,11 +148,17 @@ if (shot.rocks && !P.has('norocks')) {
 }
 
 const tiles = +P.get('tiles') || (q === 'high' ? 6 : q === 'med' ? 4 : 1);
-const acc = new Accumulator(renderer, W, H, tiles, water);
+const acc = new Accumulator(renderer, W, H, tiles, water, +P.get('refl') || 1);
 acc.tmMat.uniforms.uExposure.value = +P.get('exposure') || 0.72;
 acc.finalMat.uniforms.uSat.value = +P.get('sat') || 1.0;
 
-const nextFrame = () => new Promise((r) => requestAnimationFrame(r));
+// offline: baca 1 piksel setelah setiap ubin supaya antrean GPU tidak menumpuk (antrean panjang memicu konteks hilang)
+const px1 = new Float32Array(4);
+const nextFrame = () => {
+  if (offline || scn) renderer.readRenderTargetPixels(acc.accB, 0, 0, 1, 1, px1);
+  return new Promise((r) => requestAnimationFrame(r));
+};
+renderer.domElement.addEventListener('webglcontextlost', () => console.log('[gunung] konteks hilang di', window.__where, ((performance.now() - t0) / 1000).toFixed(1) + 's'));
 
 async function renderStill() {
   renderer.shadowMap.needsUpdate = true;
@@ -191,10 +197,13 @@ async function renderVideo() {
     acc.clear();
     for (let s2 = 0; s2 < spp; s2++) {
       const jx = spp > 1 ? halton(s2 + 1, 2) - 0.5 : 0, jy = spp > 1 ? halton(s2 + 1, 3) - 0.5 : 0;
+      window.__where = `frame ${k} sampel ${s2}`;
       await acc.addSample(scene, camera, jx, jy, 1 / spp, nextFrame);
     }
     acc.finalMat.uniforms.tAcc.value = acc.accA.texture;
     acc.present();
+    window.__where = `frame ${k} simpan`;
+    console.log('[gunung] frame', k, ((performance.now() - t0) / 1000).toFixed(1) + 's');
     const ok = await window.__saveFrame(k, renderer.domElement.toDataURL('image/jpeg', 0.95));
     if (ok === false) break;
   }

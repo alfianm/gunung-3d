@@ -330,3 +330,21 @@ Best so far: round 12, commit terakhir.
 ## Gate: disetujui
 
 - 19:50 User membalas "setuju" atas still S01 sampai S04 (r11/all.jpg, r12/S01.png). Render final dimulai: `node tools/video.mjs --spp 16 --q high` (1920x1080, 9 adegan, 1800 frame), log di cook/video/render.log.
+
+### Kritikus S02 sampai S04 (still r11, pertama kali)
+
+| Shot | Comp | Light | Color | Materials | Detail |
+|---|---|---|---|---|---|
+| S02 | 45 | 55 | 50 | 30 | 30 |
+| S03 | 35 | 40 | 40 | 25 | 22 |
+| S04 | 50 | 55 | 50 | 30 | 35 |
+
+Raw (A opus, B sonnet, C opus): S02 40/55/50/30/25, 55/62/55/35/38, 45/55/50/28/30. S03 30/35/35/25/20, 38/40/40/35/32, 35/40/40/25/22. S04 50/55/50/28/30, 62/60/52/42/45, 50/55/50/30/35.
+Top gaps (ketiga kritikus sepakat): salju bergumpal seperti totol macan dari noise berambang, batu tercoreng tanpa strata dan rekahan (akar masalah di semua shot); S03 latar depan rumput hampir hitam tanpa batu dan hutan tengah; S02 bukan panorama berlapis; langit biru rata tanpa gradasi hangat di horizon; pola dither di dinding kiri.
+
+### Render final: perbaikan pipeline
+
+- 19:53 Render pertama (16 spp, 6x6 ubin) kehilangan konteks GPU di setiap frame kedua. Log diagnostik: konteks hilang saat toDataURL, karena antrean GPU menumpuk (requestAnimationFrame di headless tidak menunggu GPU). Perbaikan: baca 1 piksel dari RT setelah setiap ubin untuk sinkronisasi. Sesudahnya stabil.
+- Koreksi angka lama: "render 4 s untuk 16 sub-frame" di putaran sebelumnya hanya mengukur pengiriman perintah. Waktu nyata setelah sinkronisasi: sekitar 85 s per frame 1080p high 16 spp (6x6 ubin), 90 s dengan 2x2 ubin (jadi bukan terikat verteks).
+- Diukur: 4 spp, 2x2 ubin, pantulan setengah resolusi = 14,5 s per frame (frame 1 sampai 4 adegan 01_danau). Perbandingan visual dengan still r12 S01 (16 spp): perbedaan tidak terlihat pada crop air dan hutan (scratchpad cmp_crop.jpg).
+- Keputusan 20:25: render final dengan `--spp 4 --q high --extra "tiles=2&refl=0.5"`. Perkiraan 1800 x 14,5 s + build 9 x 1 menit = sekitar 7,5 jam.
