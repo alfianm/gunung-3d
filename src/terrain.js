@@ -138,9 +138,10 @@ if (uClip > 0.5 && vWPos.y < 0.0) discard;
   vec3 veg = mix(grass, alpC, alpine);
   veg = mix(veg, forestFloor, smoothstep(0.08, 0.6, M.b));
 
-  float strata = sin(h * 0.045 + n1 * 14.0 + fbm3(wp * 0.0015, 3) * 8.0) * 0.5 + 0.5;
+  float strata = sin(h * 0.05 + wp.x * 0.01 + n1 * 9.0 + fbm3(wp * 0.0025, 4) * 9.0) * 0.5 + 0.5;
+  strata = mix(strata, fbm3(wp * 0.02, 3) * 0.5 + 0.5, 0.45);
   vec3 rockC = mix(vec3(0.11, 0.105, 0.10), vec3(0.22, 0.20, 0.18), smoothstep(-0.4, 0.5, fbm3(wp * 0.006, 3)));
-  rockC *= 0.88 + 0.16 * strata;
+  rockC *= 0.8 + 0.32 * strata;
   rockC *= 0.85 + 0.25 * smoothstep(-0.5, 0.5, n2) + 0.08 * n3;
   rockC *= 1.0 - 0.35 * concave + 0.15 * convex;
   // noda air vertikal searah garis jatuh lereng
@@ -163,7 +164,7 @@ if (uClip > 0.5 && vWPos.y < 0.0) discard;
   float wet = 1.0 - smoothstep(0.1, 0.9, h + 0.3 * n3);
   col *= 1.0 - 0.45 * wet;
   if (h < 0.05) col = mix(vec3(0.29, 0.27, 0.21), vec3(0.17, 0.17, 0.15), n2 * 0.5 + 0.5);
-  vec3 snowC = vec3(0.90, 0.92, 0.95) * (0.95 + 0.05 * n3);
+  vec3 snowC = vec3(0.90, 0.92, 0.95) * (0.97 + 0.03 * n2);
   col = mix(col, snowC, snow);
 
   // detail mikro di bawah oktaf terkecil heightfield (sekitar 4 m)

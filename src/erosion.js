@@ -32,7 +32,7 @@ export function erosionSample(x, z) {
 }
 
 // baseHeight: fungsi tinggi TANPA erosi
-export function runErosion(baseHeight, { nx = 1400, drops = 260000, seed = 7, p = {} } = {}) {
+export function runErosion(baseHeight, { nx = 1400, drops = 260000, seed = 7, p = {}, mask = null } = {}) {
   const { x0, z0, w, d } = ER_REGION;
   const c = w / (nx - 1);
   const nz = Math.round(d / c) + 1;
@@ -56,6 +56,7 @@ export function runErosion(baseHeight, { nx = 1400, drops = 260000, seed = 7, p 
   };
   for (let n = 0; n < drops; n++) {
     let x = 2 + rnd() * (nx - 5), y = 2 + rnd() * (nz - 5);
+    if (mask && rnd() > mask(x0 + x * c, z0 + y * c)) continue;
     let dx = 0, dy = 0, speed = 1, water = 1, sed = 0;
     for (let life = 0; life < P.life; life++) {
       const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j;

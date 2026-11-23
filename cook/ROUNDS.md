@@ -262,3 +262,21 @@ Measured: stats.py saturasi 0.45 0.36 0.50 0.33, kecerahan 0.62 0.49 0.22 0.38.
 Top gaps: (1) salju dan batu sama krem, bayangan salju tidak biru, salju terbaca pasir; (2) alur vertikal seragam tanpa pita tebing; (3) langit biru rata, garis pantai lurus, hutan datar, batu blob dengan halo di air.
 Stop check: bar no | floor no | approved no -> next round
 Next focus: pisahkan salju (putih terang, bayangan biru) dari batu (gelap), WB netral, bounce hangat dikurangi, pita tebing, halo batu dihapus.
+
+## Round 08 dan 09
+
+Time: 15:52 to 16:02 (jam dinding) | total elapsed 1.6h
+Changes r08: salju putih terang vs batu gelap (albedo batu 0.11 sampai 0.22, salju 0.90), WB hampir netral (1.02, 1, 0.97), bounce hangat 0.12, pita tebing lebih kuat, halo batu terendam dikecilkan, erosi halus 90 ribu droplet.
+Changes r09: matahari az 245 el 4.5 (cahaya samping), bintik salju dihapus, erosi halus 50 ribu droplet erode 0.05, pertajam relief batu (Nh + (Nh - Nm) * 0.9), blur delta 1 pass, kabut lembah 3.4e-5 / 1100 m, pantulan x0.82, variasi ukuran dan kepadatan pohon.
+Stills: `cook/stills/r08/`, `cook/stills/r09/`
+
+| Shot | Comp | Light | Color | Materials | Detail | Motion | round |
+|---|---|---|---|---|---|---|---|
+| S01 | 68 | 52 | 55 | 38 | 40 | n/a | r08 (A 68/52/55/38/44, B 78/62/66/42/40, C 62/44/55/33/36) |
+| S01 | 70 | 54 | 57 | 38 | 40 | n/a | r09 (A 70/54/57/38/44, B 82/55/58/42/40, C 60/38/45/35/40) |
+
+Measured: r09 stats.py saturasi 0.47 0.38 0.54 0.43, kecerahan 0.59 0.44 0.23 0.35.
+Top gaps: (1) puncak seperti tanah liat dengan alur seragam, tanpa strata; (2) langit biru rata, kontradiksi WB (hangat = salju krem, netral = blue hour); (3) dasar danau berpola ubin voronoi, pantai lurus, hutan datar.
+Decisions:
+- 16:03 Kontradiksi WB diselesaikan secara fisik: hamburan ganda kini diwarnai transmitansi matahari (cakrawala hangat ke segala arah), WB tetap netral, matahari el 3.5.
+Stop check: bar no | floor no (1.6h/8h) | approved no -> next round

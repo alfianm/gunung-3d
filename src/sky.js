@@ -9,7 +9,7 @@ export function atmosUniforms(sunDir) {
     uHaze: { value: 3.4e-5 },
     uHazeH: { value: 1100.0 },
     uHazeBase: { value: 1750.0 },
-    uMS: { value: 0.12 },
+    uMS: { value: 0.16 },
     uMie: { value: 2.6e-5 },
     uClip: { value: 0 },
   };

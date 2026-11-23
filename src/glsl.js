@@ -102,7 +102,7 @@ vec3 scatterRay(vec3 ro, vec3 rd, float tMax, out vec3 trans, const int STEPS) {
     vec3 ts = sunTrans(alt);
     sumR += d.x * tView * ts * dt;
     sumM += (BM * d.y * pm + uHaze * d.z * ph) * tView * ts * dt;
-    sumMS += (BR * d.x + vec3(BM * d.y + uHaze * d.z)) * tView * dt;
+    sumMS += (BR * d.x + vec3(BM * d.y + uHaze * d.z)) * tView * dt * mix(vec3(1.0), ts * 2.2, 0.42);
   }
   trans = exp(-tau);
   vec3 msCol = vec3(0.32, 0.5, 0.95) * uMS * (0.15 + max(uSunDir.y, 0.0) * 2.0);
