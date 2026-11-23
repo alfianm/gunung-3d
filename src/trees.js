@@ -35,7 +35,7 @@ function conifer(seed, { layers, spikes, slim, droop, lod }) {
       const rr = R * (tip ? 1 : 0.62) * (0.8 + 0.4 * rnd(100 + l * 31 + s));
       const yy = y0 - (tip ? droop * R : droop * R * 0.4);
       const ca = Math.cos(a), sa = Math.sin(a);
-      const shade = tip ? 1.0 : 0.6;
+      const shade = (tip ? 1.0 : 0.55) * (0.5 + 0.5 * y0);
       ring.push(push(ca * rr, yy, sa * rr, shade, ca * 0.75, 0.66, sa * 0.75));
     }
     // sisi bawah (gelap) supaya rok punya ketebalan
@@ -109,7 +109,10 @@ export function makeTrees(list, atmos, mapTex, pixAngle) {
       m4.compose(v.set(t.x, t.y, t.z), q, sc.set(t.s * w, t.s, t.s * w));
       mesh.setMatrixAt(i, m4);
       const k = t.tint;
-      col.setRGB(0.05 + 0.035 * k, 0.095 + 0.04 * k, 0.042 + 0.01 * (1 - k));
+      const sp = hash01(i, 9, 5);
+      if (sp < 0.07) col.setRGB(0.11 + 0.03 * k, 0.12 + 0.03 * k, 0.04);
+      else if (sp < 0.10) col.setRGB(0.12, 0.115, 0.10);
+      else col.setRGB(0.055 + 0.04 * k, 0.105 + 0.045 * k, 0.045 + 0.012 * (1 - k));
       mesh.setColorAt(i, col);
     });
     mesh.castShadow = key[0] === 'n';

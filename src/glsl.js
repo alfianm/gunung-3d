@@ -223,6 +223,11 @@ float gHeight(vec2 p, int oE, int oR) {
   float h = u * (0.78 + 0.32 * e * (1.0 - 0.7 * apex) + 0.12 * apex) + 160.0 * e;
   float r = gRidged(vec2(wq.x / 2100.0 + e * 0.6, wq.y / 2100.0), oR);
   h += u * 0.3 * (r - 0.4) * hsmooth(600.0, 1800.0, u);
+  float tilt = 160.0 * gnoise(p / 1400.0, 41);
+  float hw = h + tilt, kT = hw / 95.0, fT = kT - floor(kT);
+  float terr = (floor(kT) + hsmooth(0.15, 0.85, fT)) * 95.0;
+  float tm = hsmooth(1100.0, 1800.0, u) * max(0.0, 0.05 + 0.25 * gnoise(p / 1500.0, 42));
+  h += (terr - hw) * tm;
   h = h > 200.0 ? h + 2.5 : 10.0 * log(1.0 + exp(h / 10.0)) + 2.5;
   float dl = gLakeDist(p);
   if (dl < 1.6) {

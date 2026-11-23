@@ -9,7 +9,7 @@ export function atmosUniforms(sunDir) {
     uHaze: { value: 2.0e-5 },
     uHazeH: { value: 700.0 },
     uHazeBase: { value: 1750.0 },
-    uMS: { value: 0.35 },
+    uMS: { value: 0.06 },
     uClip: { value: 0 },
   };
 }
@@ -29,6 +29,7 @@ const frag = /* glsl */`
 varying vec3 vDir;
 uniform float uSunDisc;
 uniform float uGroundEnv;
+uniform float uClouds;
 ${NOISE_GLSL}
 ${ATMOS_GLSL}
 #include <common>
@@ -60,13 +61,35 @@ void main() {
     float mu = dot(r, uSunDir);
     float disc = smoothstep(0.999985, 0.999992, mu);
     col += uSunDisc * disc * uSunI * 4000.0 * tr;
+    // awan tinggi: cirrus memanjang searah angin + altocumulus tipis, diterangi matahari rendah
+    if (uClouds > 0.0) {
+      float hC = 5600.0;
+      float tC = (hC - ro.y) / max(r.y, 1e-3);
+      if (tC < 140000.0) {
+        vec2 pc = ro.xz + r.xz * tC;
+        vec2 wd = normalize(vec2(0.85, -0.52));
+        vec2 qc = vec2(dot(pc, wd), dot(pc, vec2(-wd.y, wd.x)));
+        float streak = fbm3(vec3(qc.x / 14000.0, qc.y / 2600.0, 0.3), 6);
+        float puff = fbm3(vec3(pc / 1700.0, 2.0), 5);
+        float big = fbm3(vec3(pc / 30000.0, 5.0), 3);
+        float cov = smoothstep(0.06, 0.5, streak + 0.35 * puff + 0.45 * big - 0.16) * uClouds;
+        cov *= smoothstep(0.0, 0.25, puff * 0.5 + 0.5 - 0.25 + 0.3 * streak);
+        float alpha = (1.0 - exp(-cov * 1.6)) * smoothstep(140000.0, 40000.0, tC);
+        vec3 tsC = sunTrans(uAltBase + hC);
+        float ph = 0.08 + 0.9 * phaseM(mu, 0.55);
+        vec3 Lc = uSunI * tsC * ph * (0.55 + 0.45 * smoothstep(-0.3, 0.4, puff)) + uSunI * vec3(0.012, 0.018, 0.032);
+        vec3 trC;
+        vec3 insC = scatterRay(ro, r, tC, trC, 10);
+        col = mix(col, insC + trC * Lc, alpha);
+      }
+    }
   }
   gl_FragColor = vec4(col, 1.0);
 }`;
 
 export function makeSky(atmos, { sunDisc = 1, groundEnv = 0, radius = 60000 } = {}) {
   const mat = new THREE.ShaderMaterial({
-    uniforms: { ...atmos, uSunDisc: { value: sunDisc }, uGroundEnv: { value: groundEnv } },
+    uniforms: { ...atmos, uSunDisc: { value: sunDisc }, uGroundEnv: { value: groundEnv }, uClouds: { value: 1.0 } },
     vertexShader: vert, fragmentShader: frag, side: THREE.BackSide, depthWrite: false,
   });
   const mesh = new THREE.Mesh(new THREE.SphereGeometry(radius, 64, 32), mat);

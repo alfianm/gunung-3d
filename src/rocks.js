@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import { fbm, noise, hash01 } from './noise.js';
 import { height } from './world.js';
 import { WORLDPOS_VERT, patchSunAndFog } from './terrain.js';
@@ -29,7 +30,7 @@ function boulderGeo(seed, detail = 5) {
     p.setXYZ(i, v.x, v.y, v.z);
   }
   g.computeVertexNormals();
-  return g;
+  return toCreasedNormals(g, 0.6);
 }
 
 export function makeRocks(cam, atmos, mapTex) {

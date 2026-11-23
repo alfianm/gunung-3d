@@ -63,3 +63,41 @@ Top gaps from critics:
 Progress note sent: 15:12
 Stop check: bar no | floor no (0.7h/8h) | stills approved no | final checked no -> next round
 Next focus: material dan detail gunung (normal per piksel dari heightfield GLSL, mesh lebih rapat di 2,5 sampai 9,5 km), cahaya golden hour, geser horn ke sepertiga kanan.
+
+## Round 02
+
+Time: 15:12 to 15:20 (jam dinding) | total elapsed 0.9h
+Usage: not readable
+Focus: S01 material dan detail gunung (skor terendah putaran 1), lalu cahaya.
+
+Changes:
+- Fungsi tinggi diporting ke GLSL (selisih maks 3 mm terhadap JS, diukur tools/test/hcheck.html). Normal dan kelengkungan per piksel dari heightfield, LOD oktaf per ukuran piksel.
+- Salju berdasarkan kemiringan + kelengkungan (couloir dan cekungan menahan salju, punggungan cembung bersih). Batu gelap di tebing.
+- Mesh: pita 2,5 sampai 9,5 km dengan 1600 baris (spasi 2 sampai 8 m), sudut pandang dipersempit.
+- Matahari az 265, el 6,5. Horn digeser ke sepertiga kanan. Batu latar depan, danau dangkal di tepi, dasar danau terlihat lewat air dengan penyerapan per kanal.
+- Render per ubin 4x4 (konteks WebGL hilang karena watchdog GPU), kamera cermin dengan offset frustum dicerminkan.
+
+Stills: `cook/stills/r02/`
+
+Scores, eyeballed: critic median, no calibration (2 critics: opus, sonnet)
+
+| Shot | Comp | Light | Color | Materials | Detail | Motion | vs last round |
+|---|---|---|---|---|---|---|---|
+| S01 | 66 | 48 | 45 | 39 | 41 | n/a | +14 +18 +6 +15 +17 |
+
+Raw critic scores: A 52/38/35/28/30, B 80/58/55/50/52
+Own score (logged, never decides): 60/45/45/45/50
+
+Measured (command and result):
+- tools/stats.py r02/S01.png: saturasi per baris 0.47 0.51 0.72 0.63, kecerahan 0.72 0.53 0.32 0.35
+- render: 29.4 s untuk 16 sub-frame 1920x1080 dalam 16 ubin
+
+Top gaps from critics:
+1. Cahaya dan white balance: terbaca blue hour, langit kobalt datar tanpa awan, tidak ada kehangatan di bawah garis salju.
+2. Batu latar depan: blob halus tanpa retakan, lumut kerak, garis basah, atau kontak dengan air.
+3. Hutan dan garis pantai: massa biru tua, tepi atas lurus, tidak ada pantai kerikil, tidak ada siluet tajuk.
+4. Air: bagian tengah datar gelap. Puncak terlalu mepet ke tepi atas.
+
+Progress note sent: 15:22
+Stop check: bar no | floor no | stills approved no | final checked no -> next round
+Next focus: cahaya dan warna (awan tinggi yang terkena cahaya, white balance hangat, matahari lebih rendah), framing lebih lebar, pantai kerikil, batu bersudut, hutan.

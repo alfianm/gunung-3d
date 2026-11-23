@@ -71,6 +71,12 @@ export function height(x, z) {
   let h = u * (0.78 + 0.32 * e * (1 - 0.7 * apex) + 0.12 * apex) + 160 * e;
   const r = ridged(wx / 2100 + e * 0.6, wz / 2100);
   h += u * 0.3 * (r - 0.4) * smooth(600, 1800, u);
+  // teras dan tebing batuan berlapis di zona tinggi
+  const tilt = 160 * noise(x / 1400, z / 1400, 41);
+  const hw = h + tilt, kT = hw / 95, fT = kT - Math.floor(kT);
+  const terr = (Math.floor(kT) + smooth(0.15, 0.85, fT)) * 95;
+  const tm = smooth(1100, 1800, u) * Math.max(0, 0.05 + 0.25 * noise(x / 1500, z / 1500, 42));
+  h += (terr - hw) * tm;
   // daratan tidak boleh tenggelam di bawah muka danau
   h = h > 200 ? h + 2.5 : 10 * Math.log1p(Math.exp(h / 10)) + 2.5;
   // dasar danau dan tepiannya
@@ -152,7 +158,7 @@ export function treeline(x, z) { return 640 + 200 * fbm(x / 1500, z / 1500, 3, 5
 export function forestDensity(x, z, h, ny) {
   if (h < 1.2) return 0;
   const tl = treeline(x, z);
-  let d = smooth(tl + 50, tl - 140, h) * smooth(0.64, 0.84, ny) * smooth(1.2, 4, h);
+  let d = smooth(tl + 50, tl - 140, h) * smooth(0.64, 0.84, ny) * smooth(2.6, 6.5, h + 2.5 * noise(x / 40, z / 40, 43));
   const cl = fbm(x / 650, z / 650, 4, 600);
   d *= smooth(-0.28, 0.02, cl);
   return d;
