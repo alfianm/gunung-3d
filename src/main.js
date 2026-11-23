@@ -141,7 +141,7 @@ if (!P.has('notrees')) scene.add(makeTrees(trees, atmos, mapTex, pixAngle));
 
 if (shot.grass) scene.add(makeGrass({ x: camera.position.x, z: camera.position.z }, yaw, Math.min(span, hfov * 1.3), atmos, mapTex));
 
-if (shot.rocks) {
+if (shot.rocks && !P.has('norocks')) {
   const rk = makeRocks({ x: camera.position.x, z: camera.position.z }, atmos, mapTex, pixAngle);
   scene.add(rk.group);
   water.setRocks(rk.list);

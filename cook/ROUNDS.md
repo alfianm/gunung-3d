@@ -298,3 +298,13 @@ Decisions:
 - 16:13 S01 datar 4 putaran (r07 sampai r10 sekitar 70/55/57/40/42). Fokus bergeser ke elemen yang ada di semua shot (siluet hutan dan garis pantai), lalu S02 sampai S04 dan harness video, karena deliverable video butuh adegan baru tiap 6 sampai 7 detik. S01 akan dipoles lagi setelah semua shot ada.
 Stop check: bar no | floor no (1.7h/8h) | approved no -> next round
 Best so far: round 10 (`cook/stills/r10/`), commit 1825dca
+
+## Round 11 (breadth: S02 sampai S04 + harness video)
+
+Time: 16:13 to 16:56 (jam dinding) | total elapsed 2.5h
+Changes: S02 (punggung bukit kiri, 30 derajat), S03 (padang alpen di atas batas pohon, lokasi dicari otomatis dengan uji garis pandang), S04 (telefoto 14 derajat), rumput instanced (90 ribu rumpun dalam 70 m), tidak ada pohon dalam 12 m dari kamera, opsi agl kamera. Variasi kecerahan antarpohon. Harness video tools/video.mjs (build sekali per adegan, interpolasi kamera, JPEG per frame, resume, deteksi frame hitam lalu ulang halaman) dan 9 adegan di tools/scenes.json (sekitar 60 s).
+Stills: `cook/stills/r11/` (S01 sampai S04, all.jpg) | Contact sheet video uji: `cook/stills/dbg/contact.jpg`
+Measured: frame video uji 640x360 4 spp: 4 sampai 6 s per frame setelah build 18 sampai 27 s per adegan. Still tinggi 1080p: 70 sampai 120 s termasuk build.
+Not checked this round: kritikus untuk S02 sampai S04 (belum dijalankan).
+Decisions:
+- 16:57 Gate: still S01 sampai S04 dikirim ke user untuk persetujuan sebelum render final. Sambil menunggu, lanjut memoles S01 dan adegan rumput.
