@@ -60,10 +60,10 @@ const WaterShader = {
       vec2 g = vec2(0.0);
       // tambal angin: sebagian permukaan tenang seperti cermin, sebagian beriak
       float wind = smoothstep(-0.1, 0.45, fbm3(vec3(wp.x * 0.004, 0.0, wp.z * 0.009), 3));
-      float f = 0.035, A = 0.03 + 0.07 * wind;
+      float f = 0.12, A = (0.03 + 0.07 * wind) * 0.55;
       for (int i = 0; i < 6; i++) {
         float fade = 1.0 - smoothstep(0.15, 0.5, pix * f);
-        vec3 p = vec3(wp.x * f, uTime * 0.15 * float(i + 1), wp.z * f * 1.8);
+        vec3 p = vec3(wp.x * f * 0.45, uTime * 0.15 * float(i + 1), wp.z * f * 2.2);
         vec4 n = noised3(p + float(i) * 4.1);
         g += n.yw * vec2(1.0, 1.8) * f * A * fade;
         f *= 2.3; A *= 0.6;
@@ -87,7 +87,7 @@ const WaterShader = {
       float cosT = max(dot(N, V), 0.0);
       float fres = 0.02 + 0.98 * pow(1.0 - cosT, 5.0);
       vec4 uv = vUv;
-      uv.xy += N.xz * 0.5 * uv.w * 0.02;
+      uv.xy += N.xz * 0.5 * uv.w * 0.012;
       vec3 refl = texture2DProj(tDiffuse, uv).rgb * 0.82;
       // dasar danau terlihat lewat air: kedalaman dari heightfield yang sama, refraksi sederhana
       vec4 M = texture2D(uMap, (wp.xz - uDomain.xy) / uDomain.zw);

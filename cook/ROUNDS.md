@@ -308,3 +308,4 @@ Measured: frame video uji 640x360 4 spp: 4 sampai 6 s per frame setelah build 18
 Not checked this round: kritikus untuk S02 sampai S04 (belum dijalankan).
 Decisions:
 - 16:57 Gate: still S01 sampai S04 dikirim ke user untuk persetujuan sebelum render final. Sambil menunggu, lanjut memoles S01 dan adegan rumput.
+- 17:05 Uji A/B buta batu latar depan: kritikus opus memilih tanpa batu (+3), sonnet memilih dengan batu (+3). Batu dipertahankan (komposisi 70-72 vs 60-61). Keduanya menyebut goresan berputar di pantulan: oktaf riak 28 m dibuang, riak dibuat memanjang horizontal, distorsi 0.012.
