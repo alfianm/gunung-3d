@@ -43,6 +43,8 @@ for (const shot of shots) {
   const err = await page.evaluate(() => window.__error);
   if (err) { console.log(shot, 'ERROR', err); await page.close(); continue; }
   const data = await page.evaluate(() => document.querySelector('canvas').toDataURL('image/png'));
+  const mean = await page.evaluate(() => { const c = document.createElement('canvas'); c.width = 64; c.height = 36; const x = c.getContext('2d'); x.drawImage(document.querySelector('canvas'), 0, 0, 64, 36); const d = x.getImageData(0, 0, 64, 36).data; let s = 0; for (let i = 0; i < d.length; i += 4) s += d[i] + d[i + 1] + d[i + 2]; return s / (d.length / 4) / 3; });
+  if (mean < 2) console.log(shot, 'WARNING gambar hitam (rata-rata', mean.toFixed(2), ') kemungkinan konteks GPU hilang');
   const file = join(outDir, `${shot}.png`);
   await writeFile(file, Buffer.from(data.split(',')[1], 'base64'));
   const stats = await page.evaluate(() => window.__stats);

@@ -76,7 +76,7 @@ const yaw = Math.atan2(fwd.x, -fwd.z);
 const hfov = 2 * Math.atan(Math.tan(shot.fov * d2r / 2) * W / H);
 const lookDown = fwd.y / fwd.length() < -0.8;
 const span = (lookDown || !offline) ? Math.PI * 2 : Math.min(Math.PI * 2, hfov * 1.15 + 0.12);
-const res = { high: [2000, [700, 1600, 300]], med: [1200, [450, 800, 180]], low: [600, [250, 300, 100]] }[q] || [600, [250, 300, 100]];
+const res = { high: [1700, [600, 1350, 260]], med: [1200, [450, 800, 180]], low: [600, [250, 300, 100]] }[q] || [600, [250, 300, 100]];
 const nAng = offline ? res[0] : 1800;
 const rb = res[1];
 const bands = lookDown ? [[50, 26000, rb[0] + rb[1] + rb[2]]] : [[0.6, 2500, rb[0]], [2500, 9500, rb[1]], [9500, 26000, rb[2]]];
@@ -130,7 +130,7 @@ if (shot.rocks) {
   water.setRocks(rk.list);
 }
 
-const tiles = +P.get('tiles') || (q === 'high' ? 4 : q === 'med' ? 2 : 1);
+const tiles = +P.get('tiles') || (q === 'high' ? 6 : q === 'med' ? 4 : 1);
 const acc = new Accumulator(renderer, W, H, tiles, water);
 acc.tmMat.uniforms.uExposure.value = +P.get('exposure') || 0.72;
 acc.finalMat.uniforms.uSat.value = +P.get('sat') || 1.0;
