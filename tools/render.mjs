@@ -38,7 +38,7 @@ for (const shot of shots) {
   const extra = args.extra ? '&' + args.extra : '';
   const url = `http://127.0.0.1:${port}/index.html?shot=${shot}&w=${w}&h=${h}&spp=${spp}&q=${q}&offline=1${extra}`;
   const t = Date.now();
-  await page.goto(url);
+  await page.goto(url, { waitUntil: 'commit', timeout: 0 });
   await page.waitForFunction(() => window.__done || window.__error, null, { timeout: 0, polling: 500 });
   const err = await page.evaluate(() => window.__error);
   if (err) { console.log(shot, 'ERROR', err); await page.close(); continue; }

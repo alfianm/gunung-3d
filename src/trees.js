@@ -112,7 +112,7 @@ export function makeTrees(list, atmos, mapTex, pixAngle) {
       const sp = hash01(i, 9, 5);
       if (sp < 0.07) col.setRGB(0.11 + 0.03 * k, 0.12 + 0.03 * k, 0.04);
       else if (sp < 0.10) col.setRGB(0.12, 0.115, 0.10);
-      else col.setRGB(0.055 + 0.04 * k, 0.105 + 0.045 * k, 0.045 + 0.012 * (1 - k));
+      else col.setRGB(0.06 + 0.045 * k, 0.12 + 0.05 * k, 0.05 + 0.012 * (1 - k));
       mesh.setColorAt(i, col);
     });
     mesh.castShadow = key[0] === 'n';

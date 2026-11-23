@@ -72,6 +72,8 @@ varying vec3 vWNorm;
 uniform sampler2D uMap;
 uniform vec4 uDomain;
 uniform float uPixAngle;
+uniform sampler2D uSunD;
+uniform vec4 uSunDR;
 ${NOISE_GLSL}
 ${ATMOS_GLSL}
 ${HEIGHT_GLSL}
@@ -89,7 +91,7 @@ if (uClip > 0.5 && vWPos.y < 0.0) discard;
   float h = wp.y;
 
   // normal dan kelengkungan per piksel dari heightfield yang sama dengan mesh
-  float e = max(pix * 1.2, 0.4);
+  float e = max(pix * 1.6, 0.4);
   int oE = int(clamp(log2(4200.0 / (2.5 * pix)) + 1.0, 3.0, 11.0));
   int oR = int(clamp(log2(2100.0 / (2.5 * pix)) / 1.09 + 1.0, 2.0, 7.0));
   vec2 q = wp.xz;
@@ -101,6 +103,15 @@ if (uClip > 0.5 && vWPos.y < 0.0) discard;
   float concave = smoothstep(0.0, 0.6, curv) ;
   float convex = smoothstep(0.0, 0.6, -curv);
   float bigCav = clamp((1.0 - M.g) * 2.5, 0.0, 1.0);
+  // normal makro (skala 15 sampai 40 m) untuk penempatan salju yang koheren
+  float em = max(15.0, pix * 3.0);
+  int oM = int(clamp(log2(4200.0 / (2.5 * em)) + 1.0, 3.0, 8.0));
+  float mx1 = gHeight(q + vec2(em, 0.0), oM, 4), mx0 = gHeight(q - vec2(em, 0.0), oM, 4);
+  float mz1 = gHeight(q + vec2(0.0, em), oM, 4), mz0 = gHeight(q - vec2(0.0, em), oM, 4);
+  float mc = gHeight(q, oM, 4);
+  vec3 Nm = normalize(vec3((mx0 - mx1) / (2.0 * em), 1.0, (mz0 - mz1) / (2.0 * em)));
+  float curvM = (mx1 + mx0 + mz1 + mz0 - 4.0 * mc) / em;
+  float concM = smoothstep(0.0, 1.5, curvM), convM = smoothstep(0.0, 1.5, -curvM);
 
   float n1 = fbm3(wp * 0.0035, 4);
   float n2 = fbm3(wp * 0.03, 3);
@@ -108,17 +119,19 @@ if (uClip > 0.5 && vWPos.y < 0.0) discard;
   float slopeY = Nh.y;
 
   // salju
-  float snowLine = 1120.0 + 200.0 * n1 + 140.0 * Nh.z - 120.0 * bigCav;
-  float aboveLine = smoothstep(snowLine - 60.0, snowLine + 60.0, h + 80.0 * n2);
-  float hold = 0.70 - 0.22 * concave - 0.10 * bigCav + 0.10 * convex + 0.05 * n2;
-  float snow = aboveLine * smoothstep(hold - 0.04, hold + 0.04, slopeY);
+  float snowLine = 1120.0 + 200.0 * n1 + 140.0 * Nm.z - 160.0 * bigCav;
+  float aboveLine = smoothstep(snowLine - 50.0, snowLine + 50.0, h + 60.0 * n1);
+  float hold = 0.74 - 0.20 * concM - 0.16 * bigCav * smoothstep(1250.0, 1500.0, h) + 0.08 * convM + 0.03 * n2 - 0.10 * smoothstep(1500.0, 2300.0, h);
+  float snow = aboveLine * smoothstep(hold - 0.025, hold + 0.025, Nm.y);
+  // tepi salju tergigit detail halus: salju menipis di tonjolan kecil
+  snow *= smoothstep(-0.25, 0.1, Nh.y - Nm.y + 0.12 - 0.2 * convex);
 
   float alpine = smoothstep(650.0, 1000.0, h + 140.0 * n1);
   float rockSlope = 1.0 - smoothstep(0.62, 0.78, slopeY + 0.08 * n2);
   float rock = max(rockSlope, smoothstep(1150.0, 1450.0, h + 160.0 * n1));
 
   vec3 grass = mix(vec3(0.15, 0.20, 0.06), vec3(0.27, 0.26, 0.10), smoothstep(-0.3, 0.4, n2));
-  vec3 alpC = mix(vec3(0.22, 0.21, 0.11), vec3(0.30, 0.26, 0.16), n1 * 0.5 + 0.5);
+  vec3 alpC = mix(vec3(0.20, 0.21, 0.09), vec3(0.29, 0.26, 0.13), n1 * 0.5 + 0.5);
   vec3 forestFloor = vec3(0.045, 0.06, 0.032) * (0.8 + 0.4 * n2);
   vec3 veg = mix(grass, alpC, alpine);
   veg = mix(veg, forestFloor, smoothstep(0.08, 0.6, M.b));
@@ -128,11 +141,17 @@ if (uClip > 0.5 && vWPos.y < 0.0) discard;
   rockC *= 0.88 + 0.16 * strata;
   rockC *= 0.85 + 0.25 * smoothstep(-0.5, 0.5, n2) + 0.08 * n3;
   rockC *= 1.0 - 0.35 * concave + 0.15 * convex;
-  vec3 scree = vec3(0.31, 0.295, 0.27) * (0.9 + 0.2 * n3);
+  // noda air vertikal searah garis jatuh lereng
+  vec2 fall = normalize(Nm.xz + 1e-4);
+  float across = dot(wp.xz, vec2(-fall.y, fall.x));
+  float streak = vnoise3(vec3(across * 0.07, h * 0.0045, 3.0)) * 0.6 + vnoise3(vec3(across * 0.21, h * 0.012, 7.0)) * 0.4;
+  rockC *= 0.86 + 0.24 * smoothstep(-0.5, 0.5, streak);
+  vec3 scree = vec3(0.30, 0.29, 0.27) * (0.9 + 0.2 * n3);
+  float lowMeadow = 1.0 - smoothstep(500.0, 800.0, h);
   float screeW = smoothstep(0.62, 0.72, slopeY) * (1.0 - smoothstep(0.84, 0.92, slopeY)) * alpine * (0.5 + 0.5 * concave);
 
   vec3 col = veg;
-  col = mix(col, scree, screeW * 0.8);
+  col = mix(col, scree, screeW * 0.8 * (1.0 - lowMeadow));
   col = mix(col, rockC, rock);
   float bwN = fbm3(wp * 0.006, 3) + 0.5 * fbm3(wp * 0.03, 2);
   float bw = 0.6 + 4.5 * smoothstep(-0.15, 0.45, bwN);
@@ -174,17 +193,21 @@ if (uClip > 0.5 && vWPos.y < 0.0) discard;
   tSpec = mix(0.08, 0.35, snow) + 0.5 * wet;
   tAO = M.g * (1.0 - 0.25 * concave * (1.0 - snow)) * (1.0 - 0.6 * smoothstep(0.1, 0.7, M.b) * (1.0 - beach));
   tSun = M.r;
+  vec2 sdu = (wp.xz - uSunDR.xy) / uSunDR.zw;
+  if (all(greaterThan(sdu, vec2(0.002))) && all(lessThan(sdu, vec2(0.998)))) tSun = texture2D(uSunD, sdu).r;
   diffuseColor.rgb = col;
 }
 `;
 
-export function makeTerrainMaterial(atmos, mapTex, pixAngle) {
+export function makeTerrainMaterial(atmos, mapTex, pixAngle, sunD) {
   const mat = new THREE.MeshStandardMaterial({ roughness: 0.95, metalness: 0, side: THREE.DoubleSide });
   mat.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, atmos, {
       uMap: { value: mapTex },
       uDomain: { value: new THREE.Vector4(DOMAIN.x0, DOMAIN.z0, DOMAIN.size, DOMAIN.size) },
       uPixAngle: { value: pixAngle },
+      uSunD: { value: sunD.tex },
+      uSunDR: { value: sunD.region },
     });
     WORLDPOS_VERT(shader);
     shader.fragmentShader = shader.fragmentShader

@@ -10,7 +10,7 @@ export function atmosUniforms(sunDir) {
     uHazeH: { value: 700.0 },
     uHazeBase: { value: 1750.0 },
     uMS: { value: 0.09 },
-    uMie: { value: 1.1e-5 },
+    uMie: { value: 1.8e-5 },
     uClip: { value: 0 },
   };
 }
@@ -79,7 +79,14 @@ void main() {
         vec3 tsC = sunTrans(uAltBase + hC);
         float ph = 0.08 + 0.9 * phaseM(mu, 0.55);
         float thick = smoothstep(0.2, 0.9, cov);
-        vec3 Lc = uSunI * tsC * ph * (0.75 + 0.5 * smoothstep(-0.3, 0.4, puff)) * (1.0 - 0.45 * thick) + uSunI * vec3(0.006, 0.009, 0.016);
+        // volume semu: bandingkan kerapatan ke arah matahari; tepi yang menghadap matahari lebih terang
+        vec2 sdir = normalize(uSunDir.xz) * 900.0;
+        vec2 ps = pc + sdir;
+        vec2 qs = vec2(dot(ps, wd), dot(ps, vec2(-wd.y, wd.x)));
+        float covS = smoothstep(0.06, 0.5, fbm3(vec3(qs.x / 14000.0, qs.y / 2600.0, 0.3), 6) + 0.35 * fbm3(vec3(ps / 1700.0, 2.0), 5) + 0.45 * big - 0.16);
+        float selfSh = exp(-covS * 1.8);
+        float edge = smoothstep(0.5, 0.0, cov) * 0.6;
+        vec3 Lc = uSunI * tsC * ph * (0.45 + 0.9 * selfSh + edge) * (1.0 - 0.35 * thick) + uSunI * vec3(0.006, 0.009, 0.016) * (1.0 - 0.4 * thick);
         vec3 trC;
         vec3 insC = scatterRay(ro, r, tC, trC, 10);
         col = mix(col, insC + trC * Lc, alpha);
@@ -105,7 +112,7 @@ export function makeSky(atmos, { sunDisc = 1, groundEnv = 0, radius = 60000 } = 
 export function sunTransJS(alt, sunDir, haze = 1.2e-5, hazeH = 700, hazeBase = 1750) {
   const z = Math.acos(Math.min(1, Math.max(-1, sunDir.y))) * 180 / Math.PI;
   const m = 1 / (Math.max(sunDir.y, 0) + 0.50572 * Math.pow(Math.max(96.07995 - z, 0.01), -1.6364));
-  const BR = [5.802e-6, 13.558e-6, 33.1e-6], BO = [0.65e-6, 1.881e-6, 0.085e-6], BME = 1.1e-5 * 1.11;
+  const BR = [5.802e-6, 13.558e-6, 33.1e-6], BO = [0.65e-6, 1.881e-6, 0.085e-6], BME = 1.8e-5 * 1.11;
   const hz = haze * 1.11 * hazeH * Math.exp(-Math.max(alt - hazeBase, 0) / hazeH);
   return BR.map((b, i) => Math.exp(-(b * 8000 * Math.exp(-alt / 8000) + BME * 1200 * Math.exp(-alt / 1200) + hz + BO[i] * 15000) * m));
 }

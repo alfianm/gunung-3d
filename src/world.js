@@ -14,7 +14,7 @@ function erosion(x, z) {
     const n = noised(px, pz, i * 31);
     dx += n[1]; dz += n[2];
     a += b * n[0] / (1 + dx * dx + dz * dz);
-    b *= 0.5;
+    b *= i < 4 ? 0.5 : 0.42;
     const nx = 1.6 * px - 1.2 * pz, nz = 1.2 * px + 1.6 * pz;
     px = nx; pz = nz;
   }
@@ -71,6 +71,9 @@ export function height(x, z) {
   let h = u * (0.78 + 0.32 * e * (1 - 0.7 * apex) + 0.12 * apex) + 160 * e;
   const r = ridged(wx / 2100 + e * 0.6, wz / 2100);
   h += u * 0.3 * (r - 0.4) * smooth(600, 1800, u);
+  // arête: lipatan tajam di garis nol noise, hanya di zona tinggi
+  const crz = 1 - Math.abs(noise(wx / 750, wz / 750, 60));
+  h += smooth(1300, 2300, u) * 130 * (crz * crz * crz - 0.35);
   // teras dan tebing batuan berlapis di zona tinggi
   const tilt = 160 * noise(x / 1400, z / 1400, 41);
   const hw = h + tilt, kT = hw / 95, fT = kT - Math.floor(kT);
@@ -151,6 +154,39 @@ export function buildMaps(N, sunDir) {
     tex[k * 4 + 3] = Math.round(Math.min(1, Math.max(0, (H[k] + 40) / 80)) * 255);
   }
   return { N, cell, H, sample, sun, ao, forest, tex, normalY: (x, z) => normalY(Math.round((x - x0) / cell), Math.round((z - z0) / cell)) };
+}
+
+// Peta matahari resolusi tinggi untuk satu wilayah (massif), march di heightmap detail + heightmap global untuk jarak jauh.
+export function buildDetailSun(maps, region, nx, sunDir) {
+  const { x0, z0, w, d } = region;
+  const nz = Math.round(nx * d / w);
+  const cx = w / (nx - 1), cz = d / (nz - 1);
+  const H = new Float32Array(nx * nz);
+  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) H[j * nx + i] = height(x0 + i * cx, z0 + j * cz);
+  const at = (i, j) => H[j * nx + i];
+  const sampleD = (x, z) => {
+    const fx = (x - x0) / cx, fz = (z - z0) / cz;
+    if (fx < 0 || fz < 0 || fx >= nx - 1 || fz >= nz - 1) return maps.sample(x, z);
+    const i = Math.floor(fx), j = Math.floor(fz), tx = fx - i, tz = fz - j;
+    return (at(i, j) * (1 - tx) + at(i + 1, j) * tx) * (1 - tz) + (at(i, j + 1) * (1 - tx) + at(i + 1, j + 1) * tx) * tz;
+  };
+  const sl = Math.hypot(sunDir.x, sunDir.z);
+  const sx = sunDir.x / sl, sz = sunDir.z / sl, tanE = sunDir.y / sl;
+  const out = new Uint8Array(nx * nz * 4);
+  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
+    const x = x0 + i * cx, z = z0 + j * cz, h0 = H[j * nx + i] + 0.8;
+    let res = 1, t = cx * 0.7;
+    while (t < 12000) {
+      const d2 = h0 + t * tanE - sampleD(x + sx * t, z + sz * t);
+      res = Math.min(res, 14 * d2 / t);
+      if (res < -0.2) break;
+      t += Math.max(cx * 0.5, t * 0.015);
+    }
+    const v = smooth(-0.1, 1, res);
+    out[(j * nx + i) * 4] = Math.round(v * 255);
+    out[(j * nx + i) * 4 + 3] = 255;
+  }
+  return { tex: out, nx, nz };
 }
 
 export function treeline(x, z) { return 640 + 200 * fbm(x / 1500, z / 1500, 3, 500); }

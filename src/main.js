@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { SHOTS } from './shots.js';
-import { buildMaps, scatterTrees, ALT_BASE } from './world.js';
+import { buildMaps, buildDetailSun, scatterTrees, ALT_BASE } from './world.js';
 import { buildTerrainGeometry, makeTerrainMaterial } from './terrain.js';
 import { atmosUniforms, makeSky, sunTransJS } from './sky.js';
 import { makeWater } from './water.js';
@@ -74,7 +74,19 @@ const rb = res[1];
 const bands = lookDown ? [[50, 26000, rb[0] + rb[1] + rb[2]]] : [[0.6, 2500, rb[0]], [2500, 9500, rb[1]], [9500, 26000, rb[2]]];
 const terrainGeo = buildTerrainGeometry({ x: camera.position.x, z: camera.position.z }, { yaw, span, nAng, bands });
 lap('terrain geo');
-const terrain = new THREE.Mesh(terrainGeo, makeTerrainMaterial(atmos, mapTex, pixAngle));
+// peta matahari detail untuk massif (offline saja)
+const SDR = { x0: -4500, z0: -9800, w: 11000, d: 6500 };
+let sunD;
+if (q === 'high' || q === 'med') {
+  const ds = buildDetailSun(maps, SDR, q === 'high' ? 2048 : 1024, sunDir);
+  const t = new THREE.DataTexture(ds.tex, ds.nx, ds.nz, THREE.RGBAFormat, THREE.UnsignedByteType);
+  t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearFilter; t.needsUpdate = true;
+  sunD = { tex: t, region: new THREE.Vector4(SDR.x0, SDR.z0, SDR.w, SDR.d) };
+  lap('detail sun');
+} else {
+  sunD = { tex: mapTex, region: new THREE.Vector4(1e7, 1e7, 1, 1) };
+}
+const terrain = new THREE.Mesh(terrainGeo, makeTerrainMaterial(atmos, mapTex, pixAngle, sunD));
 terrain.receiveShadow = true;
 terrain.castShadow = true;
 terrain.frustumCulled = false;

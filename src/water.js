@@ -58,7 +58,9 @@ const WaterShader = {
       float pix = dist * uPixAngle;
       // riak halus: gradien noise memanjang, beberapa skala, memudar per jarak
       vec2 g = vec2(0.0);
-      float f = 0.035, A = 0.06;
+      // tambal angin: sebagian permukaan tenang seperti cermin, sebagian beriak
+      float wind = smoothstep(-0.1, 0.45, fbm3(vec3(wp.x * 0.004, 0.0, wp.z * 0.009), 3));
+      float f = 0.035, A = 0.03 + 0.07 * wind;
       for (int i = 0; i < 6; i++) {
         float fade = 1.0 - smoothstep(0.15, 0.5, pix * f);
         vec3 p = vec3(wp.x * f, uTime * 0.15 * float(i + 1), wp.z * f * 1.8);
@@ -131,7 +133,7 @@ const WaterShader = {
       vec3 Tdown = exp(-sigma * depth);
       vec3 Tup = exp(-sigma * path);
       vec3 bedL = bedC / 3.14159 * (Esun + Esky) * Tdown * Tup;
-      vec3 scat = vec3(0.012, 0.034, 0.036) * (Esun * 0.6 + Esky) * (1.0 - Tup);
+      vec3 scat = vec3(0.004, 0.012, 0.013) * (Esun * 0.6 + Esky) * (1.0 - Tup);
       vec3 body = bedL + scat;
       vec3 col = mix(body, refl, fres);
       col *= 1.0 - 0.0 * contact;

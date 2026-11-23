@@ -136,3 +136,38 @@ Top gaps from critics:
 Progress note sent: 15:26
 Stop check: bar no | floor no | stills approved no | final checked no -> next round
 Next focus: material (batu bersudut + bagian terendam di shader air + kerikil voronoi + cincin kontak), garis pantai tidak beraturan, langit lebih pucat dan hangat di cakrawala, awan terang jingga, angkat hitam, batu puncak lebih abu dan bertekstur patahan.
+
+## Round 04
+
+Time: 15:24 to 15:29 (jam dinding) | total elapsed 1.0h
+Usage: not readable
+Focus: S01 material (batu latar depan, air), karena terendah di putaran 3.
+
+Changes:
+- Batu granit: 15 bidang potong, creased normals, bintik mika dan kuarsa, retakan tipis jarang, lumut kerak bertepi tegas, pita basah dengan kekasaran rendah.
+- Shader air: batu terendam sebagai dasar dangkal, kerikil voronoi di dekat kamera.
+- Garis pantai lebih bergelombang (JS dan GLSL), pantai kerikil hanya di sebagian tepi. Aerosol Mie sebagai uniform (1.1e-5). Patahan anisotropik di normal batu puncak. Exposure 0.72, angkat bayangan 1.7.
+
+Stills: `cook/stills/r04/`
+
+Scores, eyeballed: critic median, no calibration (3 critics: opus, sonnet, haiku; ditambah karena selisih >10)
+
+| Shot | Comp | Light | Color | Materials | Detail | Motion | vs last round |
+|---|---|---|---|---|---|---|---|
+| S01 | 60 | 52 | 55 | 40 | 38 | n/a | -10 -3 -2 -2 -9 (median 3 kritikus, tidak sebanding langsung dengan median 2) |
+
+Raw critic scores: A 60/42/45/32/38, B 82/62/66/48/50, C 58/52/55/40/36
+Own score (logged, never decides): 68/58/60/52/55
+
+Measured (command and result):
+- tools/stats.py r04/S01.png: saturasi per baris 0.41 0.25 0.33 0.29, kecerahan 0.54 0.36 0.17 0.30
+- render: 33.4 s untuk 16 sub-frame, peta 11 s
+
+Top gaps from critics:
+1. Batu puncak (titik fokus): kulit keriput / noise meleleh, tidak ada arête tajam, pita tebing, atau bayangan jatuh; salju tersebar seperti bintik.
+2. Langit: biru jenuh sampai ke punggungan; awan rata 2D tanpa sisi bawah gelap dan tepi terang.
+3. Hutan hitam seragam dengan tepi lurus; batu latar depan masih seperti plastik; pantulan hutan berubah jadi toska keruh.
+
+Progress note sent: 15:31
+Stop check: bar no | floor no | stills approved no | final checked no -> next round
+Next focus: struktur puncak (arête, oktaf halus diredam, peta matahari detail 5 m, salju dari normal makro), toska air dikurangi, awan bervolume, langit lebih pucat, hutan diangkat.

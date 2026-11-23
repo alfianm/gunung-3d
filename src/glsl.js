@@ -174,7 +174,7 @@ float gErosion(vec2 p, int oct) {
     vec3 n = gnoised(p, i * 31);
     d += n.yz;
     a += b * n.x / (1.0 + dot(d, d));
-    b *= 0.5;
+    b *= i < 4 ? 0.5 : 0.42;
     p = vec2(1.6 * p.x - 1.2 * p.y, 1.2 * p.x + 1.6 * p.y);
   }
   return a;
@@ -224,6 +224,8 @@ float gHeight(vec2 p, int oE, int oR) {
   float h = u * (0.78 + 0.32 * e * (1.0 - 0.7 * apex) + 0.12 * apex) + 160.0 * e;
   float r = gRidged(vec2(wq.x / 2100.0 + e * 0.6, wq.y / 2100.0), oR);
   h += u * 0.3 * (r - 0.4) * hsmooth(600.0, 1800.0, u);
+  float crz = 1.0 - abs(gnoise(wq / 750.0, 60));
+  h += hsmooth(1300.0, 2300.0, u) * 130.0 * (crz * crz * crz - 0.35);
   float tilt = 160.0 * gnoise(p / 1400.0, 41);
   float hw = h + tilt, kT = hw / 95.0, fT = kT - floor(kT);
   float terr = (floor(kT) + hsmooth(0.15, 0.85, fT)) * 95.0;
