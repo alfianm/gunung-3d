@@ -326,3 +326,7 @@ Top gaps (konsisten 6 putaran): puncak seperti tanah liat dengan sirip seragam; 
 Gate: still S01 sampai S04 dikirim 16:57, belum ada jawaban user. Render final belum dimulai.
 Stop check: bar no | floor no (2.7h/8h) | approved no | final no -> lanjut setelah jawaban user atau perintah lanjut
 Best so far: round 12, commit terakhir.
+
+## Gate: disetujui
+
+- 19:50 User membalas "setuju" atas still S01 sampai S04 (r11/all.jpg, r12/S01.png). Render final dimulai: `node tools/video.mjs --spp 16 --q high` (1920x1080, 9 adegan, 1800 frame), log di cook/video/render.log.
