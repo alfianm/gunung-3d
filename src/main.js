@@ -5,6 +5,7 @@ import { buildTerrainGeometry, makeTerrainMaterial } from './terrain.js';
 import { atmosUniforms, makeSky, sunTransJS } from './sky.js';
 import { makeWater } from './water.js';
 import { makeTrees } from './trees.js';
+import { makeRocks } from './rocks.js';
 import { Accumulator, halton } from './post.js';
 
 const P = new URLSearchParams(location.search);
@@ -66,10 +67,12 @@ const fwd = new THREE.Vector3().subVectors(target, camera.position);
 const yaw = Math.atan2(fwd.x, -fwd.z);
 const hfov = 2 * Math.atan(Math.tan(shot.fov * d2r / 2) * W / H);
 const lookDown = fwd.y / fwd.length() < -0.8;
-const span = lookDown ? Math.PI * 2 : Math.min(Math.PI * 2, hfov * 1.5 + 0.35);
-const res = { high: [2600, 1500], med: [1500, 900], low: [700, 420] }[q] || [700, 420];
-const nAng = Math.max(64, Math.round(res[0] * Math.min(1, span / (hfov * 1.5 + 0.35)) ));
-const terrainGeo = buildTerrainGeometry({ x: camera.position.x, z: camera.position.z }, { yaw, span, nAng, nRad: res[1], rMin: lookDown ? 50 : 0.6 });
+const span = lookDown ? Math.PI * 2 : Math.min(Math.PI * 2, hfov * 1.15 + 0.12);
+const res = { high: [2000, [700, 1600, 300]], med: [1200, [450, 800, 180]], low: [600, [250, 300, 100]] }[q] || [600, [250, 300, 100]];
+const nAng = res[0];
+const rb = res[1];
+const bands = lookDown ? [[50, 26000, rb[0] + rb[1] + rb[2]]] : [[0.6, 2500, rb[0]], [2500, 9500, rb[1]], [9500, 26000, rb[2]]];
+const terrainGeo = buildTerrainGeometry({ x: camera.position.x, z: camera.position.z }, { yaw, span, nAng, bands });
 lap('terrain geo');
 const terrain = new THREE.Mesh(terrainGeo, makeTerrainMaterial(atmos, mapTex, pixAngle));
 terrain.receiveShadow = true;
@@ -101,7 +104,10 @@ const trees = scatterTrees(maps, { x: camera.position.x, z: camera.position.z },
 lap('trees ' + trees.length);
 if (!P.has('notrees')) scene.add(makeTrees(trees, atmos, mapTex, pixAngle));
 
-const acc = new Accumulator(renderer, W, H);
+if (shot.rocks) scene.add(makeRocks({ x: camera.position.x, z: camera.position.z }, atmos, mapTex));
+
+const tiles = +P.get('tiles') || (q === 'high' ? 4 : q === 'med' ? 2 : 1);
+const acc = new Accumulator(renderer, W, H, tiles, water);
 acc.tmMat.uniforms.uExposure.value = +P.get('exposure') || 0.62;
 acc.finalMat.uniforms.uSat.value = +P.get('sat') || 1.0;
 
@@ -112,9 +118,8 @@ async function renderStill() {
   acc.clear();
   for (let s = 0; s < spp; s++) {
     const jx = spp > 1 ? halton(s + 1, 2) - 0.5 : 0, jy = spp > 1 ? halton(s + 1, 3) - 0.5 : 0;
-    acc.addSample(scene, camera, jx, jy, 1 / spp);
+    await acc.addSample(scene, camera, jx, jy, 1 / spp, nextFrame);
     if (s === 0) lap('first sample');
-    await nextFrame();
   }
   acc.finalMat.uniforms.tAcc.value = P.has('showrt') ? water.getRenderTarget().texture : acc.accA.texture;
   acc.present();

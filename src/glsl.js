@@ -124,3 +124,112 @@ vec3 aerial(vec3 col, vec3 wpos) {
   return col * tr + ins;
 }
 `;
+
+// Port persis dari world.js height(). Hash integer 32-bit sama dengan noise.js,
+// jadi normal per piksel cocok dengan geometri mesh, lalu menambah detail di bawah resolusi mesh.
+export const HEIGHT_GLSL = /* glsl */`
+const int HSEED = 1337;
+uint hashU(int ix, int iz, int s) {
+  uint h = (uint(ix) * 0x27d4eb2du) ^ (uint(iz) * 0x165667b1u) ^ (uint(s) * 0x9e3779b1u);
+  h = (h ^ (h >> 15u)) * 0x85ebca6bu;
+  h = (h ^ (h >> 13u)) * 0xc2b2ae35u;
+  return h ^ (h >> 16u);
+}
+vec2 gdir(int ix, int iz, int s) {
+  float a = float(hashU(ix, iz, s)) * 1.4629180792671596e-9;
+  return vec2(cos(a), sin(a));
+}
+// gradient noise 2D + turunan: (nilai, d/dx, d/dz)
+vec3 gnoised(vec2 p, int s) {
+  vec2 i = floor(p);
+  vec2 f = p - i;
+  int ix = int(i.x), iz = int(i.y);
+  int sd = HSEED + s;
+  vec2 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+  vec2 du = 30.0 * f * f * (f * (f - 2.0) + 1.0);
+  vec2 ga = gdir(ix, iz, sd), gb = gdir(ix + 1, iz, sd), gc = gdir(ix, iz + 1, sd), gd = gdir(ix + 1, iz + 1, sd);
+  float va = dot(ga, f), vb = dot(gb, f - vec2(1, 0)), vc = dot(gc, f - vec2(0, 1)), vd = dot(gd, f - vec2(1, 1));
+  float k = va - vb - vc + vd;
+  float v = va + u.x * (vb - va) + u.y * (vc - va) + u.x * u.y * k;
+  vec2 d = ga + u.x * (gb - ga) + u.y * (gc - ga) + u.x * u.y * (ga - gb - gc + gd) + du * (u.yx * k + vec2(vb, vc) - va);
+  return vec3(v, d);
+}
+float gnoise(vec2 p, int s) { return gnoised(p, s).x; }
+float gfbm(vec2 p, int oct, int s) {
+  float a = 0.0, b = 0.5, f = 1.0, n = 0.0;
+  for (int i = 0; i < 8; i++) {
+    if (i >= oct) break;
+    a += b * gnoise(p * f, s + i * 17);
+    n += b; b *= 0.5; f *= 2.03;
+  }
+  return a / n;
+}
+float hsmooth(float a, float b, float x) { float t = clamp((x - a) / (b - a), 0.0, 1.0); return t * t * (3.0 - 2.0 * t); }
+float gErosion(vec2 p, int oct) {
+  float a = 0.0, b = 1.0;
+  vec2 d = vec2(0.0);
+  for (int i = 0; i < 11; i++) {
+    if (i >= oct) break;
+    vec3 n = gnoised(p, i * 31);
+    d += n.yz;
+    a += b * n.x / (1.0 + dot(d, d));
+    b *= 0.5;
+    p = vec2(1.6 * p.x - 1.2 * p.y, 1.2 * p.x + 1.6 * p.y);
+  }
+  return a;
+}
+float gRidged(vec2 p, int oct) {
+  float a = 0.0, b = 0.5, f = 1.0, w = 1.0;
+  for (int i = 0; i < 7; i++) {
+    if (i >= oct) break;
+    float n = 1.0 - abs(gnoise(p * f, 100 + i) * 1.4);
+    n *= n; n *= w;
+    w = clamp(n * 1.6, 0.0, 1.0);
+    a += n * b; b *= 0.5; f *= 2.13;
+  }
+  return a;
+}
+float gSegRidge(vec2 p, vec2 a, vec2 b, float w, float h) {
+  vec2 v = b - a;
+  float t = clamp(dot(p - a, v) / dot(v, v), 0.0, 1.0);
+  float d = length(p - a - v * t);
+  return h * exp(-(d / w) * (d / w));
+}
+float gHorn(vec2 p, vec2 c, float r, float h) { return h * exp(-pow(length(p - c) / r, 1.25)); }
+float p4(float v) { float v2 = v * v; return v2 * v2; }
+float gUplift(vec2 p) {
+  float s4 = 0.0;
+  s4 += p4(gSegRidge(p, vec2(-2300, 400), vec2(-3200, -5600), 1500.0, 1250.0));
+  s4 += p4(gSegRidge(p, vec2(2500, 200), vec2(3400, -5200), 1400.0, 1350.0));
+  s4 += p4(gSegRidge(p, vec2(-4200, -6900), vec2(5200, -6200), 1500.0, 1900.0));
+  s4 += p4(gHorn(p, vec2(900, -6450), 1900.0, 3050.0));
+  s4 += p4(gHorn(p, vec2(-2000, -7100), 1500.0, 2350.0));
+  s4 += p4(gHorn(p, vec2(3900, -6000), 1400.0, 2250.0));
+  s4 += p4(gSegRidge(p, vec2(-9000, -11500), vec2(9000, -12500), 2500.0, 2300.0));
+  s4 += p4(1500.0 * hsmooth(4500.0, 9000.0, abs(p.x)));
+  return 60.0 + sqrt(sqrt(s4));
+}
+float gLakeDist(vec2 p) {
+  vec2 l = vec2(p.x / 760.0, (p.y + 520.0) / 560.0);
+  return length(l) + 0.1 * gfbm(p / 320.0, 3, 900);
+}
+// p = (x, z). oE / oR = jumlah oktaf erosion / ridged (LOD)
+float gHeight(vec2 p, int oE, int oR) {
+  vec2 up = p + 900.0 * vec2(gfbm(p / 5000.0, 3, 21), gfbm(p / 5000.0 + vec2(7.7, 0.0), 3, 22));
+  float u = gUplift(up);
+  vec2 wq = p + 600.0 * vec2(gnoise(p / 6000.0, 7), gnoise(p / 6000.0 + vec2(3.1, 0.0), 8));
+  float e = gErosion(wq / 4200.0, oE);
+  float apex = exp(-pow(length(up - vec2(900.0, -6450.0)) / 900.0, 2.0));
+  float h = u * (0.78 + 0.32 * e * (1.0 - 0.7 * apex) + 0.12 * apex) + 160.0 * e;
+  float r = gRidged(vec2(wq.x / 2100.0 + e * 0.6, wq.y / 2100.0), oR);
+  h += u * 0.3 * (r - 0.4) * hsmooth(600.0, 1800.0, u);
+  h = h > 200.0 ? h + 2.5 : 10.0 * log(1.0 + exp(h / 10.0)) + 2.5;
+  float dl = gLakeDist(p);
+  if (dl < 1.6) {
+    float m = min(dl, 1.0);
+    float lakeH = -0.4 - 32.0 * pow(1.0 - m, 1.5);
+    h = lakeH + (h - lakeH) * hsmooth(0.9, 1.6, dl);
+  }
+  return h;
+}
+`;

@@ -103,6 +103,8 @@ class Reflector extends Mesh {
 
 			virtualCamera.updateMatrixWorld();
 			virtualCamera.projectionMatrix.copy( camera.projectionMatrix );
+			// kamera cermin terbalik horizontal: offset frustum off-center (ubin) ikut dicerminkan
+			virtualCamera.projectionMatrix.elements[ 8 ] *= - 1;
 
 			// Update the texture matrix
 			textureMatrix.set(

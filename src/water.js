@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { Reflector } from './mirror.js';
-import { NOISE_GLSL, ATMOS_GLSL } from './glsl.js';
+import { NOISE_GLSL, ATMOS_GLSL, HEIGHT_GLSL } from './glsl.js';
 import { DOMAIN } from './world.js';
 
 const WaterShader = {
@@ -30,6 +30,7 @@ const WaterShader = {
     varying vec3 vWPos;
     ${NOISE_GLSL}
     ${ATMOS_GLSL}
+    ${HEIGHT_GLSL}
     #include <common>
     #include <logdepthbuf_pars_fragment>
     void main() {
@@ -55,15 +56,32 @@ const WaterShader = {
       vec4 uv = vUv;
       uv.xy += N.xz * 0.5 * uv.w * 0.04;
       vec3 refl = texture2DProj(tDiffuse, uv).rgb;
-      // warna badan air: biru kehijauan glasial, lebih terang di dangkal
+      // dasar danau terlihat lewat air: kedalaman dari heightfield yang sama, refraksi sederhana
       vec4 M = texture2D(uMap, (wp.xz - uDomain.xy) / uDomain.zw);
-      float bed = M.a * 80.0 - 40.0;
-      float depth = max(-bed, 0.0);
+      float bed0 = gHeight(wp.xz, 8, 4);
+      float depth = max(-bed0, 0.0);
+      vec3 Rd = refract(-V, N, 1.0 / 1.333);
+      float path = depth / max(-Rd.y, 0.05);
+      vec2 bp = wp.xz + Rd.xz * path;
+      float bed = gHeight(bp, 8, 4);
+      depth = max(-bed, 0.0);
+      path = depth / max(-Rd.y, 0.05);
+      // kerikil dan batu di dasar
+      vec3 bq = vec3(bp.x, 0.0, bp.y);
+      float st = fbm3(bq * 1.6, 3), st2 = vnoise3(bq * 6.0), cell = vnoise3(bq * 0.7);
+      vec3 bedC = mix(vec3(0.24, 0.22, 0.18), vec3(0.42, 0.39, 0.33), smoothstep(-0.3, 0.5, st + 0.3 * st2));
+      bedC *= 0.75 + 0.25 * smoothstep(-0.2, 0.4, cell);
+      bedC = mix(bedC, vec3(0.10, 0.12, 0.06), smoothstep(0.2, 0.6, fbm3(bq * 0.35 + 9.0, 3)) * 0.6);
       vec3 ts = sunTrans(uAltBase);
-      vec3 E = uSunI * ts * max(uSunDir.y, 0.0) + uSunI * vec3(0.06, 0.09, 0.14);
-      vec3 deep = vec3(0.004, 0.028, 0.034) * E;
-      vec3 shallow = vec3(0.05, 0.12, 0.10) * E;
-      vec3 body = mix(shallow, deep, 1.0 - exp(-depth / 4.0));
+      float sunVis = M.r;
+      vec3 Esun = uSunI * ts * max(uSunDir.y, 0.0) * sunVis;
+      vec3 Esky = uSunI * vec3(0.045, 0.065, 0.10);
+      vec3 sigma = vec3(0.42, 0.075, 0.05);
+      vec3 Tdown = exp(-sigma * depth);
+      vec3 Tup = exp(-sigma * path);
+      vec3 bedL = bedC / 3.14159 * (Esun + Esky) * Tdown * Tup;
+      vec3 scat = vec3(0.012, 0.034, 0.036) * (Esun * 0.6 + Esky) * (1.0 - Tup);
+      vec3 body = bedL + scat;
       vec3 col = mix(body, refl, fres);
       col = aerial(col, wp);
       #ifdef DEBUG_REFL

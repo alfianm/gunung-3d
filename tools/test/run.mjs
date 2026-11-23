@@ -1,0 +1,10 @@
+import http from 'node:http'; import { readFile } from 'node:fs/promises'; import { join, extname, resolve } from 'node:path'; import { chromium } from 'playwright';
+const root = resolve(new URL('../..', import.meta.url).pathname);
+const srv = http.createServer(async (q, r) => { try { const p = join(root, decodeURIComponent(new URL(q.url, 'http://x').pathname)); const body = await readFile(p); r.writeHead(200, { 'content-type': extname(p) === '.html' ? 'text/html' : 'text/javascript' }); r.end(body); } catch { r.writeHead(404); r.end(); } });
+await new Promise((ok) => srv.listen(0, '127.0.0.1', ok));
+const b = await chromium.launch({ headless: true, executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });
+const pg = await b.newPage(); pg.on('pageerror', (e) => console.log('ERR', e.message)); pg.on('console', (m) => m.type() === 'error' && console.log(m.text()));
+await pg.goto(`http://127.0.0.1:${srv.address().port}/${process.argv[2]}`);
+await pg.waitForFunction(() => window.__result, null, { timeout: 60000 }).catch(() => {});
+console.log(await pg.evaluate(() => window.__result));
+await b.close(); srv.close();

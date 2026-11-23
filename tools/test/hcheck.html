@@ -1,0 +1,30 @@
+<!doctype html><meta charset="utf-8"><body><script type="module">
+import { HEIGHT_GLSL } from '../../src/glsl.js';
+import { height } from '../../src/world.js';
+const pts = [];
+for (let i = 0; i < 64; i++) pts.push([(Math.sin(i * 12.9898) * 9000), -18000 + ((i * 7919) % 19000)]);
+pts.push([0, 0], [100, -520], [900, -6450], [-1500, -3000]);
+const N = pts.length;
+const c = document.createElement('canvas'); const gl = c.getContext('webgl2'); gl.getExtension('EXT_color_buffer_float');
+const vs = `#version 300 es
+in vec2 p; void main(){ gl_Position = vec4(p,0,1); }`;
+const fs = `#version 300 es
+precision highp float; precision highp int;
+uniform vec2 uP[${N}];
+out vec4 o;
+${HEIGHT_GLSL}
+void main(){ int i = int(gl_FragCoord.x); o = vec4(gHeight(uP[i], 11, 7), 0, 0, 1); }`;
+const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw gl.getShaderInfoLog(x); return x; };
+const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(pr); gl.useProgram(pr);
+const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA32F, N, 1);
+const fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+gl.viewport(0, 0, N, 1);
+const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 3,-1, -1,3]), gl.STATIC_DRAW);
+const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+gl.uniform2fv(gl.getUniformLocation(pr, 'uP'), new Float32Array(pts.flat()));
+gl.drawArrays(gl.TRIANGLES, 0, 3);
+const out = new Float32Array(N * 4); gl.readPixels(0, 0, N, 1, gl.RGBA, gl.FLOAT, out);
+let maxd = 0, rows = [];
+pts.forEach(([x, z], i) => { const a = height(x, z), g = out[i * 4]; maxd = Math.max(maxd, Math.abs(a - g)); if (i > N - 5) rows.push(`${x},${z}: js ${a.toFixed(3)} glsl ${g.toFixed(3)}`); });
+window.__result = `maxdiff ${maxd.toFixed(4)} m over ${N} pts\n` + rows.join('\n');
+</script>

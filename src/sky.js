@@ -50,6 +50,13 @@ void main() {
     vec3 tr;
     float tM = rayTop(ro, r);
     col = scatterRay(ro, r, tM, tr, 28);
+    // pantulan hangat dari lereng gunung yang terkena matahari, hanya untuk cahaya lingkungan
+    if (uGroundEnv > 0.5) {
+      vec3 ts = sunTrans(uAltBase + 1500.0);
+      float band = smoothstep(0.32, 0.02, rd.y);
+      float facing = 0.5 + 0.5 * dot(normalize(vec2(rd.x, rd.z) + 1e-5), -normalize(uSunDir.xz));
+      col = mix(col, uSunI * ts * 0.06 * (0.4 + 0.6 * facing), band * 0.55);
+    }
     float mu = dot(r, uSunDir);
     float disc = smoothstep(0.999985, 0.999992, mu);
     col += uSunDisc * disc * uSunI * 4000.0 * tr;

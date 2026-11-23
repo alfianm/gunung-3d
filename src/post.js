@@ -4,11 +4,13 @@ import * as THREE from 'three';
 // di-tonemap, lalu dijumlahkan berbobot. Hasil akhir dikodekan ke sRGB.
 
 const quadVert = /* glsl */`varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
+const tileVert = /* glsl */`varying vec2 vUv; uniform vec4 uTile; void main(){ vUv = uv; vec2 p = uTile.xy + uv * uTile.zw; gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0); }`;
 
 const tonemapFrag = /* glsl */`
 varying vec2 vUv;
 uniform sampler2D tHDR;
 uniform sampler2D tPrev;
+uniform vec4 uTile;
 uniform float uExposure;
 uniform float uWeight;
 vec3 aces(vec3 x) {
@@ -21,7 +23,7 @@ vec3 aces(vec3 x) {
 }
 void main() {
   vec3 c = texture2D(tHDR, vUv).rgb * uExposure;
-  gl_FragColor = vec4(texture2D(tPrev, vUv).rgb + aces(c) * uWeight, 1.0);
+  gl_FragColor = vec4(texture2D(tPrev, uTile.xy + vUv * uTile.zw).rgb + aces(c) * uWeight, 1.0);
 }`;
 
 const finalFrag = /* glsl */`
@@ -29,9 +31,12 @@ varying vec2 vUv;
 uniform sampler2D tAcc;
 uniform float uSat;
 uniform float uVignette;
+uniform float uLift;
 float lin2srgb(float c) { return c <= 0.0031308 ? 12.92 * c : 1.055 * pow(c, 1.0 / 2.4) - 0.055; }
 void main() {
   vec3 c = texture2D(tAcc, vUv).rgb;
+  float l0 = dot(c, vec3(0.2126, 0.7152, 0.0722));
+  c *= 1.0 + uLift * exp(-l0 * 28.0);
   float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
   c = max(mix(vec3(l), c, uSat), 0.0);
   vec2 d = vUv - 0.5;
@@ -40,20 +45,22 @@ void main() {
 }`;
 
 export class Accumulator {
-  constructor(renderer, w, h) {
-    this.r = renderer; this.w = w; this.h = h;
+  constructor(renderer, w, h, tiles = 1, reflector = null) {
+    this.r = renderer; this.w = w; this.h = h; this.tiles = tiles; this.reflector = reflector;
+    this.tw = Math.ceil(w / tiles); this.th = Math.ceil(h / tiles);
     const opt = { type: THREE.HalfFloatType, depthBuffer: true, colorSpace: THREE.LinearSRGBColorSpace };
-    this.hdr = new THREE.WebGLRenderTarget(w, h, { ...opt, samples: 0 });
+    this.hdr = new THREE.WebGLRenderTarget(this.tw, this.th, { ...opt, samples: 0 });
+    if (reflector) reflector.getRenderTarget().setSize(this.tw, this.th);
     this.accA = new THREE.WebGLRenderTarget(w, h, { type: THREE.FloatType, depthBuffer: false });
     this.accB = new THREE.WebGLRenderTarget(w, h, { type: THREE.FloatType, depthBuffer: false });
     this.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     const geo = new THREE.PlaneGeometry(2, 2);
     this.tmMat = new THREE.ShaderMaterial({
-      uniforms: { tHDR: { value: this.hdr.texture }, tPrev: { value: null }, uExposure: { value: 1 }, uWeight: { value: 1 } },
-      vertexShader: quadVert, fragmentShader: tonemapFrag, depthTest: false, depthWrite: false,
+      uniforms: { tHDR: { value: this.hdr.texture }, tPrev: { value: null }, uTile: { value: new THREE.Vector4(0, 0, 1, 1) }, uExposure: { value: 1 }, uWeight: { value: 1 } },
+      vertexShader: tileVert, fragmentShader: tonemapFrag, depthTest: false, depthWrite: false,
     });
     this.finalMat = new THREE.ShaderMaterial({
-      uniforms: { tAcc: { value: null }, uSat: { value: 1.0 }, uVignette: { value: 0.25 } },
+      uniforms: { tAcc: { value: null }, uSat: { value: 1.0 }, uVignette: { value: 0.25 }, uLift: { value: 1.2 } },
       vertexShader: quadVert, fragmentShader: finalFrag, depthTest: false, depthWrite: false,
     });
     this.tmScene = new THREE.Scene(); this.tmScene.add(new THREE.Mesh(geo, this.tmMat));
@@ -63,17 +70,27 @@ export class Accumulator {
     this.r.setClearColor(0x000000, 0);
     for (const t of [this.accA, this.accB]) { this.r.setRenderTarget(t); this.r.clear(true, false, false); }
   }
-  // jx, jy jitter sub-piksel dalam piksel; weight = 1/N
-  addSample(scene, camera, jx, jy, weight) {
-    camera.setViewOffset(this.w, this.h, jx, jy, this.w, this.h);
-    this.r.setRenderTarget(this.hdr);
-    this.r.clear();
-    this.r.render(scene, camera);
-    camera.clearViewOffset();
+  // jx, jy jitter sub-piksel dalam piksel; weight = 1/N. Satu sampel = semua ubin, lalu swap.
+  async addSample(scene, camera, jx, jy, weight, between) {
+    const { w, h, tw, th, tiles } = this;
     this.tmMat.uniforms.uWeight.value = weight;
     this.tmMat.uniforms.tPrev.value = this.accA.texture;
-    this.r.setRenderTarget(this.accB);
-    this.r.render(this.tmScene, this.cam);
+    for (let ty = 0; ty < tiles; ty++) for (let tx = 0; tx < tiles; tx++) {
+      const x0 = tx * tw, y0 = ty * th;
+      // setViewOffset: y dari atas
+      camera.setViewOffset(w, h, x0 + jx, y0 + jy, tw, th);
+      this.r.setRenderTarget(this.hdr);
+      this.r.clear();
+      this.r.render(scene, camera);
+      camera.clearViewOffset();
+      // uTile dalam UV (y dari bawah)
+      this.tmMat.uniforms.uTile.value.set(x0 / w, 1 - (y0 + th) / h, tw / w, th / h);
+      this.r.setRenderTarget(this.accB);
+      this.r.autoClear = false;
+      this.r.render(this.tmScene, this.cam);
+      this.r.autoClear = true;
+      if (between) await between();
+    }
     [this.accA, this.accB] = [this.accB, this.accA];
   }
   present() {

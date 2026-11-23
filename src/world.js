@@ -72,11 +72,11 @@ export function height(x, z) {
   const r = ridged(wx / 2100 + e * 0.6, wz / 2100);
   h += u * 0.3 * (r - 0.4) * smooth(600, 1800, u);
   // daratan tidak boleh tenggelam di bawah muka danau
-  h = 10 * Math.log1p(Math.exp(h / 10)) + 2.5;
+  h = h > 200 ? h + 2.5 : 10 * Math.log1p(Math.exp(h / 10)) + 2.5;
   // dasar danau dan tepiannya
   const dl = lakeDist(x, z);
   if (dl < 1.6) {
-    const lakeH = -2 - 30 * (1 - Math.min(dl, 1) ** 2);
+    const lakeH = -0.4 - 32 * Math.pow(1 - Math.min(dl, 1), 1.5);
     h = lakeH + (h - lakeH) * smooth(0.9, 1.6, dl);
   }
   return h;
