@@ -87,7 +87,7 @@ const WaterShader = {
       float cosT = max(dot(N, V), 0.0);
       float fres = 0.02 + 0.98 * pow(1.0 - cosT, 5.0);
       vec4 uv = vUv;
-      uv.xy += N.xz * 0.5 * uv.w * 0.04;
+      uv.xy += N.xz * 0.5 * uv.w * 0.02;
       vec3 refl = texture2DProj(tDiffuse, uv).rgb;
       // dasar danau terlihat lewat air: kedalaman dari heightfield yang sama, refraksi sederhana
       vec4 M = texture2D(uMap, (wp.xz - uDomain.xy) / uDomain.zw);

@@ -9,8 +9,8 @@ export function atmosUniforms(sunDir) {
     uHaze: { value: 2.0e-5 },
     uHazeH: { value: 700.0 },
     uHazeBase: { value: 1750.0 },
-    uMS: { value: 0.09 },
-    uMie: { value: 1.8e-5 },
+    uMS: { value: 0.12 },
+    uMie: { value: 2.6e-5 },
     uClip: { value: 0 },
   };
 }
@@ -57,7 +57,7 @@ void main() {
       vec3 ts = sunTrans(uAltBase + 1500.0);
       float band = smoothstep(0.32, 0.02, rd.y);
       float facing = 0.5 + 0.5 * dot(normalize(vec2(rd.x, rd.z) + 1e-5), -normalize(uSunDir.xz));
-      col = mix(col, uSunI * ts * 0.06 * (0.4 + 0.6 * facing), band * 0.55);
+      col = mix(col, uSunI * ts * 0.06 * (0.4 + 0.6 * facing), band * 0.3);
     }
     float mu = dot(r, uSunDir);
     float disc = smoothstep(0.999985, 0.999992, mu);
@@ -76,7 +76,7 @@ void main() {
         float cov = smoothstep(0.06, 0.5, streak + 0.35 * puff + 0.45 * big - 0.16) * uClouds;
         cov *= smoothstep(0.0, 0.25, puff * 0.5 + 0.5 - 0.25 + 0.3 * streak);
         float alpha = (1.0 - exp(-cov * 1.6)) * smoothstep(140000.0, 40000.0, tC);
-        vec3 tsC = sunTrans(uAltBase + hC);
+        vec3 tsC = sunTrans(uAltBase + 1800.0);
         float ph = 0.08 + 0.9 * phaseM(mu, 0.55);
         float thick = smoothstep(0.2, 0.9, cov);
         // volume semu: bandingkan kerapatan ke arah matahari; tepi yang menghadap matahari lebih terang
@@ -86,7 +86,7 @@ void main() {
         float covS = smoothstep(0.06, 0.5, fbm3(vec3(qs.x / 14000.0, qs.y / 2600.0, 0.3), 6) + 0.35 * fbm3(vec3(ps / 1700.0, 2.0), 5) + 0.45 * big - 0.16);
         float selfSh = exp(-covS * 1.8);
         float edge = smoothstep(0.5, 0.0, cov) * 0.6;
-        vec3 Lc = uSunI * tsC * ph * (0.45 + 0.9 * selfSh + edge) * (1.0 - 0.35 * thick) + uSunI * vec3(0.006, 0.009, 0.016) * (1.0 - 0.4 * thick);
+        vec3 Lc = 0.6 * uSunI * tsC * ph * (0.45 + 0.9 * selfSh + edge) * (1.0 - 0.35 * thick) + uSunI * vec3(0.006, 0.009, 0.016) * (1.0 - 0.4 * thick);
         vec3 trC;
         vec3 insC = scatterRay(ro, r, tC, trC, 10);
         col = mix(col, insC + trC * Lc, alpha);
@@ -112,7 +112,7 @@ export function makeSky(atmos, { sunDisc = 1, groundEnv = 0, radius = 60000 } = 
 export function sunTransJS(alt, sunDir, haze = 1.2e-5, hazeH = 700, hazeBase = 1750) {
   const z = Math.acos(Math.min(1, Math.max(-1, sunDir.y))) * 180 / Math.PI;
   const m = 1 / (Math.max(sunDir.y, 0) + 0.50572 * Math.pow(Math.max(96.07995 - z, 0.01), -1.6364));
-  const BR = [5.802e-6, 13.558e-6, 33.1e-6], BO = [0.65e-6, 1.881e-6, 0.085e-6], BME = 1.8e-5 * 1.11;
+  const BR = [5.802e-6, 13.558e-6, 33.1e-6], BO = [0.65e-6, 1.881e-6, 0.085e-6], BME = 2.6e-5 * 1.11;
   const hz = haze * 1.11 * hazeH * Math.exp(-Math.max(alt - hazeBase, 0) / hazeH);
   return BR.map((b, i) => Math.exp(-(b * 8000 * Math.exp(-alt / 8000) + BME * 1200 * Math.exp(-alt / 1200) + hz + BO[i] * 15000) * m));
 }

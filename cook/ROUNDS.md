@@ -171,3 +171,38 @@ Top gaps from critics:
 Progress note sent: 15:31
 Stop check: bar no | floor no | stills approved no | final checked no -> next round
 Next focus: struktur puncak (arête, oktaf halus diredam, peta matahari detail 5 m, salju dari normal makro), toska air dikurangi, awan bervolume, langit lebih pucat, hutan diangkat.
+
+## Round 05
+
+Time: 15:29 to 15:38 (jam dinding) | total elapsed 1.2h
+Usage: not readable
+Focus: S01 material puncak (celah pertama semua kritikus di putaran 4).
+
+Changes:
+- Arête (lipatan abs-noise 750 m) dan oktaf erosi halus diredam (persistensi 0,42 setelah oktaf 4), JS dan GLSL (selisih 3,5 mm).
+- Peta matahari detail massif 2048x1210 (5,4 m per texel). Salju dari normal makro 15 sampai 40 m + kelengkungan makro. Noda vertikal searah garis jatuh.
+- Air: hamburan 3x lebih rendah, tambal angin. Aerosol 1,8e-5, awan dengan bayangan diri semu. Batu lebih bersudut. render.mjs: goto menunggu commit (timeout 30 s saat build peta).
+
+Stills: `cook/stills/r05/`
+
+Scores, eyeballed: critic median, no calibration (3 critics: opus, sonnet, haiku)
+
+| Shot | Comp | Light | Color | Materials | Detail | Motion | vs last round |
+|---|---|---|---|---|---|---|---|
+| S01 | 70 | 58 | 56 | 40 | 44 | n/a | +10 +6 +1 0 +6 |
+
+Raw critic scores: A 70/52/56/40/44, B 80/62/66/52/55, C 70/58/55/34/42
+Own score (logged, never decides): 70/60/60/52/58
+
+Measured (command and result):
+- tools/stats.py r05/S01.png: saturasi per baris 0.40 0.26 0.34 0.30, kecerahan 0.54 0.35 0.18 0.29
+- render: 56 s untuk 16 sub-frame (termasuk peta detail 2 s)
+
+Top gaps from critics:
+1. Puncak: tekstur noise seragam seperti foil kusut / lilin meleleh; salju bercak bertepi keras.
+2. Langit kobalt jenuh tanpa gradasi hangat, awan putih tanpa sisi bawah hangat; terminator matahari lemah.
+3. Garis pantai lurus dengan strip pucat, hutan seperti karpet noise hampir hitam; batu latar depan terlihat low-poly.
+
+Progress note sent: 15:40
+Stop check: bar no | floor no | stills approved no | final checked no -> next round
+Next focus: batasi oktaf normal puncak (bidang besar, bukan foil), hamparan salju lebih besar bertepi lembut, awan lebih redup dan hangat, langit lebih pucat, pantai pucat dihapus, angkat bayangan lebih kuat, batu dengan displacement kaya.

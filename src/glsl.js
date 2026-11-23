@@ -130,6 +130,18 @@ vec3 aerial(vec3 col, vec3 wpos) {
 // jadi normal per piksel cocok dengan geometri mesh, lalu menambah detail di bawah resolusi mesh.
 export const HEIGHT_GLSL = /* glsl */`
 const int HSEED = 1337;
+uniform highp sampler2D uEro;
+uniform vec4 uEroR;
+float eroSample(vec2 p) {
+  vec2 f = (p - uEroR.xy) / uEroR.z;
+  ivec2 sz = textureSize(uEro, 0);
+  if (f.x < 0.0 || f.y < 0.0 || f.x >= float(sz.x - 1) || f.y >= float(sz.y - 1)) return 0.0;
+  ivec2 i = ivec2(floor(f));
+  vec2 t = f - vec2(i);
+  float a = texelFetch(uEro, i, 0).r, b = texelFetch(uEro, i + ivec2(1, 0), 0).r;
+  float c = texelFetch(uEro, i + ivec2(0, 1), 0).r, d = texelFetch(uEro, i + ivec2(1, 1), 0).r;
+  return (a * (1.0 - t.x) + b * t.x) * (1.0 - t.y) + (c * (1.0 - t.x) + d * t.x) * t.y;
+}
 uint hashU(int ix, int iz, int s) {
   uint h = (uint(ix) * 0x27d4eb2du) ^ (uint(iz) * 0x165667b1u) ^ (uint(s) * 0x9e3779b1u);
   h = (h ^ (h >> 15u)) * 0x85ebca6bu;
@@ -233,6 +245,7 @@ float gHeight(vec2 p, int oE, int oR) {
   h += (terr - hw) * tm;
   h = h > 200.0 ? h + 2.5 : 10.0 * log(1.0 + exp(h / 10.0)) + 2.5;
   float dl = gLakeDist(p);
+  h += eroSample(p);
   if (dl < 1.6) {
     float m = min(dl, 1.0);
     float lakeH = -0.4 - 32.0 * pow(1.0 - m, 1.5);

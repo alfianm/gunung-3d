@@ -37,7 +37,7 @@ float lin2srgb(float c) { return c <= 0.0031308 ? 12.92 * c : 1.055 * pow(c, 1.0
 void main() {
   vec3 c = texture2D(tAcc, vUv).rgb;
   float l0 = dot(c, vec3(0.2126, 0.7152, 0.0722));
-  c *= 1.0 + uLift * exp(-l0 * 28.0);
+  c *= 1.0 + uLift * exp(-l0 * 20.0);
   c *= uWB;
   float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
   c = max(mix(vec3(l), c, uSat), 0.0);
@@ -62,7 +62,7 @@ export class Accumulator {
       vertexShader: tileVert, fragmentShader: tonemapFrag, depthTest: false, depthWrite: false,
     });
     this.finalMat = new THREE.ShaderMaterial({
-      uniforms: { tAcc: { value: null }, uSat: { value: 1.0 }, uVignette: { value: 0.25 }, uLift: { value: 1.7 }, uWB: { value: new THREE.Vector3(1.06, 1.0, 0.88) } },
+      uniforms: { tAcc: { value: null }, uSat: { value: 1.0 }, uVignette: { value: 0.25 }, uLift: { value: 2.4 }, uWB: { value: new THREE.Vector3(1.05, 1.0, 0.9) } },
       vertexShader: quadVert, fragmentShader: finalFrag, depthTest: false, depthWrite: false,
     });
     this.tmScene = new THREE.Scene(); this.tmScene.add(new THREE.Mesh(geo, this.tmMat));

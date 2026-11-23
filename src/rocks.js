@@ -8,7 +8,7 @@ import { DOMAIN } from './world.js';
 
 // Batu besar prosedural: icosphere yang dideformasi noise, dipipihkan, sisi patahan dipotong.
 function boulderGeo(seed, detail = 5) {
-  const g = new THREE.IcosahedronGeometry(1, detail);
+  const g = new THREE.IcosahedronGeometry(1, 6);
   const p = g.attributes.position;
   const v = new THREE.Vector3();
   const cuts = [];
@@ -20,8 +20,10 @@ function boulderGeo(seed, detail = 5) {
     v.fromBufferAttribute(p, i);
     const s = seed * 3.7;
     let r = 1 + 0.16 * fbm(v.x * 1.3 + s, v.z * 1.3 + v.y * 0.7, 4, seed) + 0.03 * noise(v.x * 7 + s, v.y * 7 + v.z * 7, seed + 5);
+    const rg = 1 - Math.abs(noise(v.x * 3.3 + s, v.y * 3.1 + v.z * 2.7, seed + 6));
+    r += 0.05 * rg * rg - 0.025 + 0.015 * noise(v.x * 16 + s, v.z * 16 - v.y * 9, seed + 7);
     v.multiplyScalar(r);
-    for (const [n, d] of cuts) { const t = v.dot(n); if (t > d) v.addScaledVector(n, -(t - d) * 0.88); }
+    for (const [n, d] of cuts) { const t = v.dot(n); if (t > d) v.addScaledVector(n, -(t - d) * 0.7); }
     // retakan
     const cr = Math.abs(noise(v.x * 3 + s, v.y * 3 - v.z * 2, seed + 9));
     if (cr < 0.05) v.multiplyScalar(1 - (0.05 - cr) * 0.6);

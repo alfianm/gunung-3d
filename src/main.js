@@ -7,6 +7,7 @@ import { makeWater } from './water.js';
 import { makeTrees } from './trees.js';
 import { makeRocks } from './rocks.js';
 import { Accumulator, halton } from './post.js';
+import { setErosion, unpackErosion } from './erosion.js';
 
 const P = new URLSearchParams(location.search);
 const shotName = P.get('shot') || 'S01';
@@ -46,6 +47,13 @@ const pixAngle = 2 * Math.tan(shot.fov * d2r / 2) / H;
 
 const scene = new THREE.Scene();
 const atmos = atmosUniforms(sunDir);
+// delta erosi hidrolik (dipanggang oleh tools/bake-erosion.mjs)
+const ero = unpackErosion(await (await fetch('./data/erosion.bin')).arrayBuffer());
+setErosion(ero);
+const eroTex = new THREE.DataTexture(ero.delta, ero.nx, ero.nz, THREE.RedFormat, THREE.FloatType);
+eroTex.magFilter = THREE.NearestFilter; eroTex.minFilter = THREE.NearestFilter; eroTex.needsUpdate = true;
+atmos.uEro = { value: eroTex };
+atmos.uEroR = { value: new THREE.Vector4(ero.x0, ero.z0, ero.c, 0) };
 if (P.has('exp')) atmos.uSunI.value = 22;
 
 // peta dunia

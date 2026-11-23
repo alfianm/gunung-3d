@@ -91,9 +91,11 @@ if (uClip > 0.5 && vWPos.y < 0.0) discard;
   float h = wp.y;
 
   // normal dan kelengkungan per piksel dari heightfield yang sama dengan mesh
-  float e = max(pix * 1.6, 0.4);
-  int oE = int(clamp(log2(4200.0 / (2.5 * pix)) + 1.0, 3.0, 11.0));
-  int oR = int(clamp(log2(2100.0 / (2.5 * pix)) / 1.09 + 1.0, 2.0, 7.0));
+  // batas panjang gelombang tumbuh dengan jarak: bidang batu besar di kejauhan, bukan foil kusut
+  float cutL = max(2.5 * pix, 9.0 * pix * smoothstep(300.0, 3000.0, dist));
+  float e = max(cutL * 0.4, 0.4);
+  int oE = int(clamp(log2(4200.0 / cutL) + 1.0, 3.0, 11.0));
+  int oR = int(clamp(log2(2100.0 / cutL) / 1.09 + 1.0, 2.0, 7.0));
   vec2 q = wp.xz;
   float h0 = gHeight(q, oE, oR);
   float hx1 = gHeight(q + vec2(e, 0.0), oE, oR), hx0 = gHeight(q - vec2(e, 0.0), oE, oR);
@@ -122,7 +124,7 @@ if (uClip > 0.5 && vWPos.y < 0.0) discard;
   float snowLine = 1120.0 + 200.0 * n1 + 140.0 * Nm.z - 160.0 * bigCav;
   float aboveLine = smoothstep(snowLine - 50.0, snowLine + 50.0, h + 60.0 * n1);
   float hold = 0.74 - 0.20 * concM - 0.16 * bigCav * smoothstep(1250.0, 1500.0, h) + 0.08 * convM + 0.03 * n2 - 0.10 * smoothstep(1500.0, 2300.0, h);
-  float snow = aboveLine * smoothstep(hold - 0.025, hold + 0.025, Nm.y);
+  float snow = aboveLine * smoothstep(hold - 0.05, hold + 0.05, Nm.y);
   // tepi salju tergigit detail halus: salju menipis di tonjolan kecil
   snow *= smoothstep(-0.25, 0.1, Nh.y - Nm.y + 0.12 - 0.2 * convex);
 
@@ -154,9 +156,9 @@ if (uClip > 0.5 && vWPos.y < 0.0) discard;
   col = mix(col, scree, screeW * 0.8 * (1.0 - lowMeadow));
   col = mix(col, rockC, rock);
   float bwN = fbm3(wp * 0.006, 3) + 0.5 * fbm3(wp * 0.03, 2);
-  float bw = 0.6 + 4.5 * smoothstep(-0.15, 0.45, bwN);
+  float bw = 0.3 + 2.2 * smoothstep(0.0, 0.5, bwN);
   float beach = (1.0 - smoothstep(bw * 0.5, bw, h + 0.6 * n2)) * step(0.0, h) * smoothstep(0.55, 0.8, slopeY);
-  vec3 gravel = mix(vec3(0.30, 0.285, 0.25), vec3(0.42, 0.40, 0.35), smoothstep(-0.3, 0.4, n3 + 0.4 * n2));
+  vec3 gravel = mix(vec3(0.20, 0.19, 0.17), vec3(0.33, 0.31, 0.27), smoothstep(-0.3, 0.4, n3 + 0.4 * n2));
   col = mix(col, gravel, beach);
   float wet = 1.0 - smoothstep(0.1, 0.9, h + 0.3 * n3);
   col *= 1.0 - 0.45 * wet;
@@ -176,18 +178,6 @@ if (uClip > 0.5 && vWPos.y < 0.0) discard;
     f *= 2.9; A /= 3.1;
   }
   grad *= bump;
-  // patahan: lipatan tajam dari noise ber-abs, di skala 30 m dan 9 m, hanya di batu
-  {
-    float fs = 1.0 / 30.0, As = 4.5;
-    for (int i = 0; i < 3; i++) {
-      float fade = (1.0 - smoothstep(0.2, 0.5, pix * fs)) * rock * (1.0 - snow);
-      if (fade <= 0.0) break;
-      vec3 an = (i == 1) ? vec3(1.0, 2.2, 1.0) : vec3(1.0, 0.45, 1.0);
-      vec4 nn = noised3(wp * fs * an + 11.0 + float(i) * 5.0);
-      grad += sign(nn.x) * nn.yzw * fs * As * fade;
-      fs *= 3.1; As /= 3.0;
-    }
-  }
   tN = normalize(Nh - (grad - dot(grad, Nh) * Nh));
   tRough = mix(0.95, 0.55, snow);
   tSpec = mix(0.08, 0.35, snow) + 0.5 * wet;

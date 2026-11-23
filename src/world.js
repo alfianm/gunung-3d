@@ -2,6 +2,7 @@
 // Satuan meter. Permukaan danau di y = 0. Kamera S01 di dekat titik asal, menghadap -z (utara).
 
 import { noised, noise, fbm, hash01 } from './noise.js';
+import { erosionSample } from './erosion.js';
 
 export const ALT_BASE = 1800; // ketinggian danau di atas permukaan laut
 export const DOMAIN = { x0: -10000, z0: -19000, size: 20000 };
@@ -62,7 +63,9 @@ export function lakeDist(x, z) {
   return Math.sqrt(lx * lx + lz * lz) + 0.1 * fbm(x / 320, z / 320, 3, 900) + 0.07 * fbm(x / 110, z / 110, 3, 901);
 }
 
-export function height(x, z) {
+export function height(x, z) { return heightBase(x, z) + erosionSample(x, z); }
+
+export function heightBase(x, z) {
   const ux = x + 900 * fbm(x / 5000, z / 5000, 3, 21), uz = z + 900 * fbm(x / 5000 + 7.7, z / 5000, 3, 22);
   const u = uplift(ux, uz);
   const wx = x + 600 * noise(x / 6000, z / 6000, 7), wz = z + 600 * noise(x / 6000 + 3.1, z / 6000, 8);

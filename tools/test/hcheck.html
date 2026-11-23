@@ -1,8 +1,12 @@
 <!doctype html><meta charset="utf-8"><body><script type="module">
 import { HEIGHT_GLSL } from '../../src/glsl.js';
 import { height } from '../../src/world.js';
+import { setErosion, unpackErosion } from '../../src/erosion.js';
+const ero = unpackErosion(await (await fetch('../../data/erosion.bin')).arrayBuffer());
+setErosion(ero);
 const pts = [];
 for (let i = 0; i < 64; i++) pts.push([(Math.sin(i * 12.9898) * 9000), -18000 + ((i * 7919) % 19000)]);
+for (let i = 0; i < 40; i++) pts.push([-4000 + (i * 2731) % 10000, -9500 + (i * 1913) % 6000]);
 pts.push([0, 0], [100, -520], [900, -6450], [-1500, -3000]);
 const N = pts.length;
 const c = document.createElement('canvas'); const gl = c.getContext('webgl2'); gl.getExtension('EXT_color_buffer_float');
@@ -22,6 +26,12 @@ gl.viewport(0, 0, N, 1);
 const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 3,-1, -1,3]), gl.STATIC_DRAW);
 const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
 gl.uniform2fv(gl.getUniformLocation(pr, 'uP'), new Float32Array(pts.flat()));
+const et = gl.createTexture(); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, et);
+gl.texImage2D(gl.TEXTURE_2D, 0, gl.R32F, ero.nx, ero.nz, 0, gl.RED, gl.FLOAT, ero.delta);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+gl.uniform1i(gl.getUniformLocation(pr, 'uEro'), 1);
+gl.uniform4f(gl.getUniformLocation(pr, 'uEroR'), ero.x0, ero.z0, ero.c, 0);
+gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex);
 gl.drawArrays(gl.TRIANGLES, 0, 3);
 const out = new Float32Array(N * 4); gl.readPixels(0, 0, N, 1, gl.RGBA, gl.FLOAT, out);
 let maxd = 0, rows = [];
