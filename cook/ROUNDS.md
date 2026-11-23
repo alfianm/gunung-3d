@@ -309,3 +309,20 @@ Not checked this round: kritikus untuk S02 sampai S04 (belum dijalankan).
 Decisions:
 - 16:57 Gate: still S01 sampai S04 dikirim ke user untuk persetujuan sebelum render final. Sambil menunggu, lanjut memoles S01 dan adegan rumput.
 - 17:05 Uji A/B buta batu latar depan: kritikus opus memilih tanpa batu (+3), sonnet memilih dengan batu (+3). Batu dipertahankan (komposisi 70-72 vs 60-61). Keduanya menyebut goresan berputar di pantulan: oktaf riak 28 m dibuang, riak dibuat memanjang horizontal, distorsi 0.012.
+
+## Round 12
+
+Time: 16:57 to 17:12 (jam dinding) | total elapsed 2.7h
+Changes: uji A/B batu (dipertahankan), riak air tanpa oktaf 28 m, riak memanjang horizontal, distorsi pantulan 0.012. Framing adegan 08_rumput diperbaiki.
+Stills: `cook/stills/r12/`, A/B: `cook/stills/r12b/`
+
+| Shot | Comp | Light | Color | Materials | Detail | Motion | vs last round |
+|---|---|---|---|---|---|---|---|
+| S01 | 70 | 52 | 56 | 40 | 44 | n/a | 0 0 0 0 +2 |
+
+Raw: A 70/52/56/40/44, B 80/62/66/52/55, C 58/42/55/35/40.
+Measured: stats.py saturasi 0.44 0.32 0.47 0.41, kecerahan 0.57 0.38 0.19 0.32.
+Top gaps (konsisten 6 putaran): puncak seperti tanah liat dengan sirip seragam; tidak ada cahaya hangat di luar puncak (terbaca senja); hutan datar dan pantai lurus; batu latar depan.
+Gate: still S01 sampai S04 dikirim 16:57, belum ada jawaban user. Render final belum dimulai.
+Stop check: bar no | floor no (2.7h/8h) | approved no | final no -> lanjut setelah jawaban user atau perintah lanjut
+Best so far: round 12, commit terakhir.
