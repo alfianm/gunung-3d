@@ -22,7 +22,7 @@ node tools/render.mjs --round 12 --shots S01,S02,S03,S04 --spp 16 --q high
 node tools/video.mjs --spp 4 --q high --extra "tiles=2&refl=0.5"
 ```
 
-Frame video tersimpan di `cook/video/<adegan>/`, dan render bisa dilanjutkan dari frame terakhir kalau terputus. Urutan adegan dan gerak kamera ada di `tools/scenes.json`.
+Frame video tersimpan di `cook/video/<adegan>/`, dan render bisa dilanjutkan dari frame terakhir kalau terputus. Urutan adegan dan gerak kamera ada di `tools/scenes.json`. Gabungkan menjadi MP4 dengan `sh tools/encode.sh` (hasil di `cook/final/gunung-3d.mp4`).
 
 ## Isi
 
@@ -42,7 +42,8 @@ Frame video tersimpan di `cook/video/<adegan>/`, dan render bisa dilanjutkan dar
 
 Diukur di Apple M1 dengan RAM 8 GB:
 - Frame 1920x1080, 16 sub-sampel, 6x6 ubin, kualitas high: sekitar 85 detik per frame, ditambah sekitar 40 sampai 50 detik membangun dunia sekali per halaman.
-- Frame video 1920x1080, 4 sub-sampel, 2x2 ubin, pantulan setengah resolusi: sekitar 14,5 detik per frame.
+- Frame video 1920x1080, 4 sub-sampel, 2x2 ubin, pantulan setengah resolusi: 6,5 detik per frame (telefoto tanpa danau) sampai 15 detik per frame (adegan danau).
+- Video final: 9 adegan, 1785 frame, 59,5 detik, 1080p 30fps H.264, 107 MB. Total waktu render 21.424 detik (sekitar 6 jam) termasuk render ulang satu adegan.
 - Demo interaktif 1280x720: 8 sampel pertama dalam 12,1 detik.
 
 Penilaian kualitas oleh tiga kritikus AI tanpa konteks (median, skala 0 sampai 100, 100 = tidak bisa dibedakan dari foto lanskap profesional):

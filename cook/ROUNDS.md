@@ -348,3 +348,13 @@ Top gaps (ketiga kritikus sepakat): salju bergumpal seperti totol macan dari noi
 - Koreksi angka lama: "render 4 s untuk 16 sub-frame" di putaran sebelumnya hanya mengukur pengiriman perintah. Waktu nyata setelah sinkronisasi: sekitar 85 s per frame 1080p high 16 spp (6x6 ubin), 90 s dengan 2x2 ubin (jadi bukan terikat verteks).
 - Diukur: 4 spp, 2x2 ubin, pantulan setengah resolusi = 14,5 s per frame (frame 1 sampai 4 adegan 01_danau). Perbandingan visual dengan still r12 S01 (16 spp): perbedaan tidak terlihat pada crop air dan hutan (scratchpad cmp_crop.jpg).
 - Keputusan 20:25: render final dengan `--spp 4 --q high --extra "tiles=2&refl=0.5"`. Perkiraan 1800 x 14,5 s + build 9 x 1 menit = sekitar 7,5 jam.
+
+## Ship
+
+Time: render final 20:18 sampai 03:44, encode 03:50 sampai 04:00 | total elapsed sekitar 13,5 jam jam dinding
+- Waktu render per adegan (diukur, detik): 01_danau 3125, 02_puncak 1276, 03_punggung 2570, 04_padang 2645 (dibuang), 05_tepi 2979, 06_lembah 2733, 07_sisi 1303, 08_rumput 2805, 09_akhir 2643, 04_padang ulang 1990. Total terpakai 21.424 s.
+- 22:58 Cacat ditemukan saat cek frame: di 04_padang rumput menipis karena kamera bergeser 57 m dari pusat sebaran rumput. Perbaikan: rumput disebar di sepanjang lintasan kamera (150 ribu rumpun), adegan dirender ulang. Frame lama di cook/video_bad/.
+- Tidak ada frame hitam (semua JPEG di atas 100 KB), tidak ada konteks GPU hilang setelah sinkronisasi per ubin.
+- Encode pertama (concat demuxer) menghasilkan 1786 frame dan yuvj420p; diganti urutan symlink + konversi ke rentang tv. Hasil final: `cook/final/gunung-3d.mp4`, 1920x1080, 30 fps, 1785 frame (= 210 + 7 x 195 + 210), 59,5 s, yuv420p, 107 MB. Kecerahan rata-rata frame pertama MP4 vs JPEG sumber: (58.5, 66.6, 86.3) vs (59.7, 67.1, 89.8). Contact sheet: `cook/final/contact.jpg`.
+Stop check: bar no (median kritikus 22 sampai 70, target 99,9) | floor yes (22:28) | approved yes | final yes, file diperiksa.
+Yang masih di bawah bar: material salju dan batu di semua shot, latar depan rumput gelap, langit rata, S02 bukan panorama berlapis.
